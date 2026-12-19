@@ -1,656 +1,210 @@
 package com.example.spelltracker.ui.spells
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.runtime.Composable
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.platform.LocalView
-import android.view.HapticFeedbackConstants
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.spelltracker.R
-import com.example.spelltracker.data.ComponentFlag
-import com.example.spelltracker.data.Spell
-import com.example.spelltracker.data.SpellMenuConfig
-import com.example.spelltracker.data.TriState
-import com.example.spelltracker.nameRes
+import com.example.spelltracker.data.*
 import com.example.spelltracker.ui.theme.AppColors
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun SpellsScreen(
-    viewModel: SpellsViewModel,
-    onOpenSpell: (Long) -> Unit,
-) {
+fun SpellsScreen(viewModel: SpellsViewModel, onOpenSpell: (Long) -> Unit) {
     val state by viewModel.state.collectAsState()
+    val filters = state.filters
+    val focus = LocalFocusManager.current
+    val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val list = rememberLazyListState()
+    val levelScroll = rememberScrollState()
+    val tagScroll = rememberScrollState()
+    LaunchedEffect(filters.level) {
+        if (filters.level == null) levelScroll.scrollTo(0)
+    }
+    val tags = selectedTags(filters, state)
+    val view = LocalView.current
+    val count = state.visibleSpells.size
+    val change: (SpellFilterState) -> Unit = {
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        viewModel.setFilters(it)
+    }
 
     Column(Modifier.fillMaxSize().background(AppColors.ScreenGradient)) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(if (state.showPreparedOnly) R.string.prepared_label else R.string.spells_title_with_count, state.visibleSpells.size),
-                modifier = Modifier.weight(1f),
-                color = AppColors.TextWhite,
-                fontWeight = FontWeight.SemiBold,
-            )
-            PreparedToggleAction(
-                showPreparedOnly = state.showPreparedOnly,
-                preparedCount = state.preparedCount,
-                onToggle = viewModel::togglePreparedOnly,
-            )
-        }
         if (state.isLoading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = AppColors.Gold)
             }
-        } else {
-            Column(modifier = Modifier.fillMaxSize()) {
-                SearchField(
-                    value = state.filters.search,
-                    onChange = viewModel::setSearch,
-                )
-                FilterButton(
-                    activeCount = activeFilterCount(state),
-                    onClick = { viewModel.setShowFiltersSheet(true) },
-                )
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentPadding = PaddingValues(
-                        start = 12.dp, end = 12.dp, top = 8.dp, bottom = 16.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(state.visibleSpells, key = { it.id }) { spell ->
-                        SpellRow(
-                            spell = spell,
-                            isPrepared = state.preparedIds.contains(spell.id),
-                            onToggle = { viewModel.togglePrepared(spell.id) },
-                            onClick = { onOpenSpell(spell.id) },
-                        )
-                    }
-                    if (state.visibleSpells.isEmpty()) {
-                        item {
-                            val msg = when {
-                                state.showPreparedOnly && state.preparedCount == 0 ->
-                                    stringResource(R.string.spells_empty_no_prepared)
-                                state.showPreparedOnly ->
-                                    stringResource(R.string.spells_empty_no_prepared_with_filters)
-                                else ->
-                                    stringResource(R.string.spells_empty_no_match)
-                            }
-                            Text(
-                                msg,
-                                color = AppColors.TextGrey,
-                                fontSize = 13.sp,
-                                modifier = Modifier.padding(16.dp),
-                            )
-                        }
-                    }
-                }
-            }
+            return@Column
         }
-    }
-
-    if (state.showFiltersSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { viewModel.setShowFiltersSheet(false) },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-            containerColor = AppColors.BgDark,
-            contentColor = AppColors.TextWhite,
-            dragHandle = { BottomSheetDefaults.DragHandle() },
-            scrimColor = Color.Black.copy(alpha = 0.55f),
-        ) {
-            FiltersBottomSheet(
-                state = state,
-                vm = viewModel,
-                onClose = { viewModel.setShowFiltersSheet(false) },
-            )
-        }
-    }
-}
-
-private fun activeFilterCount(s: SpellsState): Int {
-    var n = 0
-    with(s.filters) {
-        if (level != null) n++
-        if (classIds.isNotEmpty()) n++
-        if (subclassNames.isNotEmpty()) n++
-        if (sources.isNotEmpty()) n++
-        if (schools.isNotEmpty()) n++
-        if (savingThrows.isNotEmpty()) n++
-        if (ritual != TriState.ANY) n++
-        if (concentration != TriState.ANY) n++
-        if (requiredComponents.isNotEmpty()) n++
-    }
-    return n
-}
-
-// =============================================================
-// Top-bar bookmark
-// =============================================================
-
-@Composable
-private fun PreparedToggleAction(
-    showPreparedOnly: Boolean,
-    preparedCount: Int,
-    onToggle: () -> Unit,
-) {
-    val tint = if (showPreparedOnly) AppColors.Gold else AppColors.TextWhite
-    IconButton(onClick = onToggle) {
-        BadgedBox(
-            badge = {
-                if (preparedCount > 0) {
-                    Badge(
-                        containerColor = AppColors.Gold,
-                        contentColor = AppColors.BgDark,
-                    ) { Text(preparedCount.toString()) }
-                }
-            }
-        ) {
-            Icon(
-                imageVector = if (showPreparedOnly) Icons.Filled.Bookmark
-                else Icons.Filled.BookmarkBorder,
-                contentDescription = stringResource(
-                    if (showPreparedOnly) R.string.spells_prepared_action_show_all
-                    else R.string.spells_prepared_action_only_prepared,
-                ),
-                tint = tint,
-            )
-        }
-    }
-}
-
-// =============================================================
-// Кнопка «Фильтры»
-// =============================================================
-
-@Composable
-private fun FilterButton(activeCount: Int, onClick: () -> Unit) {
-    val hasAny = activeCount > 0
-    val borderColor = if (hasAny) AppColors.GoldDeep else AppColors.Outline
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-    ) {
         Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
-                .background(AppColors.CardBg)
-                .border(1.dp, borderColor, RoundedCornerShape(12.dp))
-                .clickable(onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = Icons.Filled.FilterList,
-                contentDescription = null,
-                tint = AppColors.Gold,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.size(10.dp))
-            Text(
-                text = stringResource(R.string.spells_filter_button),
-                color = AppColors.TextWhite,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f),
-            )
-            if (hasAny) {
-                Box(
-                    modifier = Modifier
-                        .size(22.dp)
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(AppColors.Gold),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        activeCount.toString(),
-                        color = AppColors.BgDark,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                Spacer(Modifier.size(8.dp))
+            Box(Modifier.weight(1f)) {
+                SearchField(filters.search) { viewModel.setFilters(filters.copy(search = it)) }
             }
-            Text("▾", color = AppColors.TextGrey, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-        }
-    }
-}
-
-// =============================================================
-// Bottom Sheet content
-// =============================================================
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FiltersBottomSheet(
-    state: SpellsState,
-    vm: SpellsViewModel,
-    onClose: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.navigationBars),
-    ) {
-        // Заголовок
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(R.string.spells_filter_button),
-                color = AppColors.TextWhite,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = onClose) {
-                Icon(Icons.Filled.Close, stringResource(R.string.common_close), tint = AppColors.TextWhite)
-            }
-        }
-
-        // ─── Источник (в UI показываем только «Базовые» — официальные
-        // PHB/XGE/TCE/FTD/BMT. Остальные группы из menu_json.txt
-        // (Приключения / Сеттинги / Unearthed Arcana / 3rd party / Homebrew)
-        // пока скрыты — спеллы из них лежат в БД, но фильтр-UI не предлагает.)
-        SectionTitle(R.string.spells_filter_section_source)
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            val allSelected = state.filters.sources.isEmpty()
-            FilterChip(
-                text = stringResource(R.string.spells_filter_chip_all_sources),
-                selected = allSelected,
-                onClick = { vm.setAllSources(true) },
-            )
-            Spacer(Modifier.size(8.dp))
-            for (group in SpellMenuConfig.SOURCE_GROUPS) {
-                if (group.key != "OFFICAL") continue
-                Text(
-                    text = stringResource(group.nameRes),
-                    color = AppColors.TextGrey,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    for (src in group.sources) {
-                        val available = state.availableSources.contains(src.key)
-                        if (!available) continue
-                        FilterChip(
-                            text = stringResource(src.labelRes),
-                            selected = state.filters.sources.contains(src.key),
-                            onClick = { vm.toggleSource(src.key) },
-                        )
-                    }
-                }
-            }
-        }
-
-        Divider()
-
-        // ─── Класс ───
-        SectionTitle(R.string.spells_filter_section_class)
-        FlowRow(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            FilterChip(
-                text = stringResource(R.string.spells_filter_chip_all),
-                selected = state.filters.classIds.isEmpty(),
-                onClick = { vm.clearClassFilter() },
-            )
-            for (info in state.classes) {
-                val hasAnySpell = state.allSpells.any { it.classes.contains(info.id) }
-                if (!hasAnySpell) continue
-                FilterChip(
-                    text = stringResource(info.nameRes()),
-                    selected = state.filters.classIds.contains(info.id),
-                    onClick = { vm.toggleClass(info.id) },
-                )
-            }
-        }
-
-        Divider()
-
-        // ─── Уровень ───
-        SectionTitle(R.string.spells_filter_section_level)
-        FlowRow(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            FilterChip(
-                text = stringResource(R.string.spells_filter_chip_all),
-                selected = state.filters.level == null,
-                onClick = { vm.clearLevelFilter() },
-            )
-            for (lvl in 0..9) {
-                if (!state.availableLevels.contains(lvl)) continue
-                FilterChip(
-                    text = levelLabel(lvl),
-                    selected = state.filters.level == lvl,
-                    onClick = { vm.setLevel(lvl) },
-                )
-            }
-        }
-
-        Divider()
-
-        // ─── Школа ───
-        SectionTitle(R.string.spells_filter_section_school)
-        FlowRow(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            FilterChip(
-                text = stringResource(R.string.spells_filter_chip_all),
-                selected = state.filters.schools.isEmpty(),
+            Spacer(Modifier.width(8.dp))
+            FilledIconButton(
                 onClick = {
-                    if (state.filters.schools.isNotEmpty()) {
-                        for (s in SpellMenuConfig.SCHOOLS) vm.toggleSchool(s.key)
-                    }
+                    focus.clearFocus()
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    viewModel.openFilters()
                 },
-            )
-            for (s in SpellMenuConfig.SCHOOLS) {
-                if (!state.availableSchools.contains(s.key)) continue
-                FilterChip(
-                    text = stringResource(s.labelRes),
-                    selected = state.filters.schools.contains(s.key),
-                    onClick = { vm.toggleSchool(s.key) },
-                )
-            }
-        }
-
-        Divider()
-
-        // ─── Подкласс (показывается только когда выбран хотя бы один класс) ───
-        val displayedSubs = vm.displayedSubclasses
-        if (displayedSubs.isNotEmpty()) {
-            SectionTitle(stringResource(R.string.spells_filter_section_subclass_with_count, displayedSubs.size))
-            // "Все" — отдельной строкой над списком
-            CheckListRow(
-                label = stringResource(R.string.spells_filter_chip_all_subclasses),
-                selected = state.filters.subclassNames.isEmpty(),
-                onToggle = {
-                    if (state.filters.subclassNames.isNotEmpty()) {
-                        for (name in state.filters.subclassNames) vm.toggleSubclass(name)
-                    }
-                },
-            )
-            HorizontalDivider(color = AppColors.Outline.copy(alpha = 0.3f))
-            val sortedSubs = displayedSubs.sorted()
-            for (name in sortedSubs) {
-                CheckListRow(
-                    label = name,
-                    selected = state.filters.subclassNames.contains(name),
-                    onToggle = { vm.toggleSubclass(name) },
-                )
-            }
-            Divider()
-        }
-
-        // ─── Ритуал / Концентрация (3-state) ───
-        TriStateRow(stringResource(R.string.spells_filter_section_ritual), state.filters.ritual, vm::setRitual)
-        Divider()
-        TriStateRow(stringResource(R.string.spells_filter_section_concentration), state.filters.concentration, vm::setConcentration)
-        Divider()
-
-        // ─── Компоненты (multi-select, AND-семантика) ───
-        SectionTitle(R.string.spells_filter_section_components)
-        FlowRow(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            for (flag in ComponentFlag.values()) {
-                FilterChip(
-                    text = stringResource(flag.labelRes),
-                    selected = state.filters.requiredComponents.contains(flag),
-                    onClick = { vm.toggleComponent(flag) },
-                )
-            }
-        }
-        Divider()
-
-        // ─── Спасбросок ───
-        if (state.availableSavingThrows.isNotEmpty()) {
-            SectionTitle(R.string.spells_filter_section_saving_throw)
-            FlowRow(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.size(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = if (tags.isEmpty()) AppColors.CardBgLighter else AppColors.Gold,
+                    contentColor = if (tags.isEmpty()) AppColors.Gold else AppColors.BgDark,
+                ),
             ) {
-                FilterChip(
-                    text = stringResource(R.string.spells_filter_chip_any),
-                    selected = state.filters.savingThrows.isEmpty(),
-                    onClick = {
-                        if (state.filters.savingThrows.isNotEmpty()) {
-                            for (st in state.filters.savingThrows) vm.toggleSavingThrow(st)
-                        }
-                    },
-                )
-                for (st in state.availableSavingThrows.sorted()) {
-                    FilterChip(
-                        text = savingThrowLabel(st),
-                        selected = state.filters.savingThrows.contains(st),
-                        onClick = { vm.toggleSavingThrow(st) },
-                    )
+                BadgedBox(badge = {
+                    if (tags.isNotEmpty()) Badge(containerColor = AppColors.BgDark, contentColor = AppColors.Gold) {
+                        Text(tags.size.toString())
+                    }
+                }) {
+                    Icon(Icons.Filled.Tune, stringResource(R.string.spells_filter_button))
                 }
             }
-            Divider()
         }
-
-        // ─── Сбросить ───
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
+        Row(
+            Modifier.padding(horizontal = 12.dp).fillMaxWidth()
+                .background(AppColors.CardBg, RoundedCornerShape(14.dp)).padding(3.dp),
         ) {
+            for (only in listOf(false, true)) {
+                val selected = state.showPreparedOnly == only
+                val label = stringResource(if (only) R.string.spells_prepared_action_only_prepared else R.string.spells_prepared_action_show_all)
+                val value = if (only) state.preparedCount else state.allCount
+                Choice(
+                    text = stringResource(if (only) R.string.book_prepared else R.string.book_all, value),
+                    selected = selected, description = label,
+                    modifier = Modifier.weight(if (only) 1.75f else 1f),
+                ) {
+                    focus.clearFocus()
+                    viewModel.setPreparedOnly(only)
+                }
+            }
+        }
+        if (!keyboard) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(AppColors.CardBg)
-                    .border(1.dp, AppColors.Outline, RoundedCornerShape(12.dp))
-                    .clickable(onClick = { vm.resetFilters() })
-                    .padding(vertical = 14.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                Modifier.horizontalScroll(levelScroll).padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Refresh,
-                    contentDescription = null,
-                    tint = AppColors.Gold,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.size(10.dp))
-                Text(
-                    stringResource(R.string.spells_filter_clear),
-                    color = AppColors.TextWhite,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                val all = stringResource(R.string.book_levels)
+                for (value in listOf(null) + (0..9)) {
+                    Choice(
+                        text = value?.toString() ?: all, selected = filters.level == value,
+                        description = value?.let { levelLabel(it) } ?: all,
+                        modifier = Modifier.widthIn(min = 44.dp),
+                    ) {
+                        viewModel.setFilters(filters.copy(level = if (filters.level == value) null else value))
+                    }
+                }
+            }
+            if (tags.isNotEmpty()) {
+                Row(
+                    Modifier.horizontalScroll(tagScroll).padding(horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    tags.forEach { tag ->
+                        val remove = stringResource(R.string.book_remove, tag.title)
+                        InputChip(
+                            selected = true,
+                            onClick = { change(tag.removed) },
+                            label = { Text(tag.title) },
+                            trailingIcon = { Icon(Icons.Filled.Close, remove, Modifier.size(16.dp)) },
+                            colors = InputChipDefaults.inputChipColors(
+                                selectedContainerColor = AppColors.CardBgLighter,
+                                selectedLabelColor = AppColors.Cream,
+                                selectedTrailingIconColor = AppColors.Gold,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+        LazyColumn(
+            state = list, modifier = Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (count == 0) {
+                item {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        val noPrepared = state.showPreparedOnly && state.preparedIds.isEmpty()
+                        Text(stringResource(if (noPrepared) R.string.spells_empty_no_prepared else R.string.book_empty),
+                            color = AppColors.TextGrey)
+                        if (state.showPreparedOnly) {
+                            TextButton(onClick = { viewModel.setPreparedOnly(false) }) {
+                                Text(stringResource(R.string.spells_prepared_action_show_all), color = AppColors.Gold)
+                            }
+                        }
+                        if (filters.hasAny) {
+                            TextButton(onClick = { change(filters.reset()) }) {
+                                Text(stringResource(R.string.spells_filter_clear), color = AppColors.Gold)
+                            }
+                        }
+                    }
+                }
+            }
+            items(state.visibleSpells, key = { it.id }) { spell ->
+                SpellRow(
+                    spell, spell.id in state.preparedIds,
+                    onToggle = { viewModel.togglePrepared(spell.id) },
+                    onClick = { focus.clearFocus(); onOpenSpell(spell.id) },
                 )
             }
         }
     }
-}
 
-// =============================================================
-// Reusable UI atoms
-// =============================================================
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text = text,
-        color = AppColors.TextGrey,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp),
-    )
+    state.draft?.let {
+        FiltersSheet(state, it, viewModel::editDraft, viewModel::cancelFilters, viewModel::applyFilters)
+    }
 }
 
 @Composable
-private fun SectionTitle(@androidx.annotation.StringRes textRes: Int) {
-    Text(
-        text = stringResource(textRes),
-        color = AppColors.TextGrey,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp),
-    )
-}
-
-@Composable
-private fun Divider() {
-    Spacer(Modifier.size(8.dp))
-    HorizontalDivider(color = AppColors.Outline)
-}
-
-@Composable
-private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
-    val bg = if (selected) AppColors.Gold else AppColors.CardBg
-    val fg = if (selected) AppColors.BgDark else AppColors.TextWhite
-    val border = if (selected) AppColors.Gold else AppColors.Outline
+internal fun Choice(
+    text: String, selected: Boolean, description: String,
+    modifier: Modifier = Modifier, onClick: () -> Unit,
+) {
+    val view = LocalView.current
+    val bg by animateColorAsState(if (selected) AppColors.Gold else AppColors.CardBg, tween(150), label = "selection")
     Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(bg)
-            .border(1.dp, border, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(11.dp)).background(bg)
+            .selectable(selected = selected, role = Role.RadioButton) {
+                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                onClick()
+            }.semantics { contentDescription = description }.padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = fg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(text, color = if (selected) AppColors.BgDark else AppColors.TextWhite,
+            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
     }
 }
-
-/**
- * Плотная строка чекбокс + лейбл. Используется для подклассов (110+ имён)
- * и других длинных вертикальных списков — в разы компактнее FlowRow-чипов.
- */
-@Composable
-private fun CheckListRow(label: String, selected: Boolean, onToggle: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onToggle)
-            .padding(horizontal = 16.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Checkbox(
-            checked = selected,
-            onCheckedChange = { onToggle() },
-            colors = CheckboxDefaults.colors(
-                checkedColor = AppColors.Gold,
-                uncheckedColor = AppColors.Outline,
-                checkmarkColor = AppColors.BgDark,
-            ),
-        )
-        Text(
-            label,
-            color = AppColors.TextWhite,
-            fontSize = 13.sp,
-            modifier = Modifier.weight(1f).padding(start = 4.dp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun TriStateRow(label: String, value: TriState, onChange: (TriState) -> Unit) {
-    Column {
-        SectionTitle(label)
-        FlowRow(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            FilterChip(text = stringResource(SpellMenuConfig.TRI_ANY_LABEL), selected = value == TriState.ANY) { onChange(TriState.ANY) }
-            FilterChip(text = stringResource(SpellMenuConfig.TRI_YES_LABEL), selected = value == TriState.YES) { onChange(TriState.YES) }
-            FilterChip(text = stringResource(SpellMenuConfig.TRI_NO_LABEL),  selected = value == TriState.NO)  { onChange(TriState.NO) }
-        }
-    }
-}
-
-// =============================================================
-// Search bar + spell row + level badge
-// =============================================================
 
 @Composable
 private fun SearchField(value: String, onChange: (String) -> Unit) {
+    val focus = LocalFocusManager.current
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
@@ -658,14 +212,12 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
         leadingIcon = { Icon(Icons.Filled.Search, null, tint = AppColors.Gold) },
         shape = RoundedCornerShape(16.dp),
         trailingIcon = if (value.isEmpty()) null else ({
-            IconButton(onClick = { onChange("") }) {
+            IconButton(onClick = { focus.clearFocus(); onChange("") }) {
                 Icon(Icons.Filled.Close, stringResource(R.string.clear_search), tint = AppColors.TextWhite)
             }
         }),
         singleLine = true,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth(),
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = AppColors.TextWhite,
             unfocusedTextColor = AppColors.TextWhite,
@@ -775,20 +327,6 @@ private fun levelLabel(level: Int): String = when (level) {
     0 -> stringResource(R.string.spells_filter_chip_cantrip)
     else -> stringResource(R.string.spells_filter_chip_level, romanLevel(level))
 }
-
-/**
- * Маппит «сырое» имя спасброска из БД (родительный падеж: «Мудрости»)
- * на локализованный лейбл (именительный падеж: «Мудрость»). Если в
- * данных пришёл ключ, которого нет в [SpellMenuConfig.SAVING_THROWS]
- * (например, после правки справочника), возвращаем как есть — лучше
- * показать «Мудрости», чем пустоту.
- */
-@Composable
-private fun savingThrowLabel(key: String): String =
-    SpellMenuConfig.SAVING_THROWS
-        .firstOrNull { it.key == key }
-        ?.let { stringResource(it.labelRes) }
-        ?: key
 
 private fun romanLevel(n: Int): String = when (n) {
     1 -> "I"; 2 -> "II"; 3 -> "III"; 4 -> "IV"
