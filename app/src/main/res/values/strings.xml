@@ -347,11 +347,11 @@
     <!-- ═══════════════════════════════════════════════════════════ -->
     <string name="hp_title">Хиты</string>
     <string name="hp_section_hp">Здоровье</string>
-    <string name="hp_section_hit_dice">Кость здоровья (Hit Dice)</string>
+    <string name="hp_section_hit_dice">Кости хитов</string>
     <string name="hp_current_label">Текущие</string>
     <string name="hp_max_label">Максимум</string>
-    <string name="hp_temp_label">Временные</string>
-    <string name="hp_temp_description">Временные хиты поглощают урон первыми и не складываются между собой</string>
+    <string name="hp_temp_label">Временные хиты</string>
+    <string name="hp_temp_description">Поглощают урон первыми</string>
     <string name="hp_value_format">%1$d / %2$d</string>
     <string name="hp_temp_value_format">+%1$d</string>
     <string name="hp_empty_hint">Нажмите здесь, чтобы задать максимум хитов.</string>
@@ -420,9 +420,15 @@
     <string name="spend_one">Потратить · %1$s</string>
     <string name="restore_one">Вернуть · %1$s</string>
     <string name="available_count">Осталось %1$d из %2$d</string>
-    <string name="resource_help">Нажмите на шкалу, чтобы потратить ячейку. Стрелка вернёт одну.</string>
+    <string name="resource_help">Нажмите на шкалу, чтобы потратить. Стрелка вернёт одну ячейку.</string>
     <string name="hp_damage">Урон</string>
     <string name="hp_heal">Лечение</string>
     <string name="hp_damage_amount">Получить урон · %1$d</string>
     <string name="hp_heal_amount">Вылечить · %1$d</string>
+    <string name="clear_search">Очистить поиск</string>
+    <string name="prepare_spell">Подготовить · %1$s</string>
+    <string name="unprepare_spell">Убрать из подготовленных · %1$s</string>
+    <string name="prepared_label">Подготовлено · %1$d</string>
+    <string name="low_hp">Мало хитов</string>
+    <string name="no_hp">Нет хитов</string>
 </resources>

@@ -1,6 +1,13 @@
 package com.example.spelltracker.ui.home
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import android.view.HapticFeedbackConstants
+import com.example.spelltracker.ui.theme.RuneLevel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
@@ -22,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.spelltracker.R
+import com.example.spelltracker.data.Classes
 import com.example.spelltracker.data.RestType
 import com.example.spelltracker.nameRes
 import com.example.spelltracker.ui.theme.AppColors
@@ -53,7 +61,7 @@ fun HomeScreen(viewModel: HomeViewModel, onEditCustomSlot: (Long) -> Unit) {
                 SectionTitle(pact)
                 ResourceRow(
                     ranks[slot.level], "$pact ${ranks[slot.level]}", slot.used, slot.total,
-                    viewModel::spendPact, viewModel::restorePact,
+                    viewModel::spendPact, viewModel::restorePact, accent = AppColors.PurpleLight,
                 )
             }
         }
@@ -72,7 +80,7 @@ fun HomeScreen(viewModel: HomeViewModel, onEditCustomSlot: (Long) -> Unit) {
                 ResourceRow(
                     ranks[slot.level], "$arcanums ${ranks[slot.level]}", if (slot.used) 1 else 0, 1,
                     { viewModel.setArcanumUsed(slot.level, true) },
-                    { viewModel.setArcanumUsed(slot.level, false) },
+                    { viewModel.setArcanumUsed(slot.level, false) }, accent = AppColors.Sky,
                 )
             }
         }
@@ -92,7 +100,7 @@ fun HomeScreen(viewModel: HomeViewModel, onEditCustomSlot: (Long) -> Unit) {
             ResourceRow(
                 slot.die.label, title, slot.used, slot.total,
                 { viewModel.spendCustom(slot.id) }, { viewModel.restoreCustom(slot.id) },
-                edit = { onEditCustomSlot(slot.id) },
+                edit = { onEditCustomSlot(slot.id) }, accent = AppColors.Mint,
                 rest = stringResource(if (slot.restType == RestType.SHORT) R.string.rest_short_title else R.string.rest_long_title),
             )
         }
@@ -118,15 +126,16 @@ private fun ClassSummary(state: HomeState, open: () -> Unit) {
         SpellMode.None -> if (state.warlockLevel > 0) stringResource(R.string.home_section_pact_magic)
                           else stringResource(R.string.manage_levels)
         SpellMode.Multiclass -> stringResource(R.string.home_mode_multiclass)
-        is SpellMode.Monoclass -> if (state.pactSlot != null) stringResource(R.string.home_section_spell_slots) else stringResource(
+        is SpellMode.Monoclass -> if (state.pactSlot != null) stringResource(R.string.manage_levels) else stringResource(
             R.string.home_mode_monoclass_format,
-            com.example.spelltracker.data.Classes.BY_ID[mode.classId]?.let { stringResource(it.nameRes()) } ?: mode.classId,
+            Classes.BY_ID[mode.classId]?.let { stringResource(it.nameRes()) } ?: mode.classId,
         )
     }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppColors.CardBgLighter)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppColors.Banner)
+            .border(1.dp, AppColors.PurpleLight.copy(alpha = .38f), RoundedCornerShape(16.dp))
             .clickable(onClickLabel = stringResource(R.string.manage_levels), onClick = open)
-            .padding(14.dp),
+            .padding(horizontal = 14.dp, vertical = 8.dp).heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -136,7 +145,7 @@ private fun ClassSummary(state: HomeState, open: () -> Unit) {
             }
         }
         if (state.spellMode != SpellMode.None) {
-            Text(state.casterLevel.toString(), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = AppColors.Gold)
+            RuneLevel(state.casterLevel)
         }
         Spacer(Modifier.width(16.dp))
         Icon(Icons.Filled.Tune, stringResource(R.string.manage_levels), tint = AppColors.Gold)
@@ -145,8 +154,12 @@ private fun ClassSummary(state: HomeState, open: () -> Unit) {
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text.uppercase(), Modifier.padding(top = 8.dp, bottom = 4.dp),
-        color = AppColors.Cream, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+    Row(Modifier.padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text.uppercase(), Modifier,
+            color = AppColors.Cream, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Spacer(Modifier.width(12.dp))
+        HorizontalDivider(Modifier.weight(1f), color = AppColors.Outline)
+    }
 }
 
 @Composable
@@ -165,11 +178,18 @@ private fun ResourceRow(
     restore: () -> Unit,
     edit: (() -> Unit)? = null,
     rest: String? = null,
+    accent: Color = AppColors.Gold,
 ) {
+    val view = LocalView.current
     val remaining = total - used
+    val background by animateColorAsState(
+        if (remaining == 0) AppColors.BgDark else AppColors.CardBg,
+        tween(180), label = "resourceBackground",
+    )
     val spendLabel = stringResource(R.string.spend_one, name)
     val available = stringResource(R.string.available_count, remaining, total)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(AppColors.CardBg)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(background)
+        .border(1.dp, AppColors.Outline.copy(alpha = .55f), RoundedCornerShape(12.dp))) {
         if (edit != null) {
             Row(
                 Modifier.fillMaxWidth().combinedClickable(onClick = edit, onLongClick = edit).padding(start = 14.dp, end = 12.dp, top = 6.dp).heightIn(min = 48.dp),
@@ -187,7 +207,12 @@ private fun ResourceRow(
                 Modifier.weight(1f).heightIn(min = 52.dp)
                     .combinedClickable(
                         enabled = remaining > 0,
-                        onClick = { if (remaining > 0) spend() },
+                        onClick = {
+                            if (remaining > 0) {
+                                spend()
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            }
+                        },
                         onLongClick = edit,
                     )
                     .semantics { contentDescription = spendLabel; stateDescription = available }
@@ -195,9 +220,9 @@ private fun ResourceRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.width(44.dp), contentAlignment = Alignment.Center) {
-                    Text(badge, fontWeight = FontWeight.Bold, color = AppColors.Gold)
+                    Text(badge, fontWeight = FontWeight.Bold, color = accent)
                 }
-                SlotCells(used, total, Modifier.weight(1f))
+                SlotCells(used, total, Modifier.weight(1f), accent)
                 Text(
                     "$remaining / $total",
                     modifier = Modifier.padding(horizontal = 10.dp),
@@ -205,7 +230,10 @@ private fun ResourceRow(
                     fontSize = 14.sp, fontWeight = FontWeight.Bold,
                 )
             }
-            IconButton(onClick = restore, enabled = used > 0) {
+            IconButton(enabled = used > 0, onClick = {
+                restore()
+                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            }) {
                 Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.restore_one, name),
                     tint = if (used > 0) AppColors.Gold else AppColors.TextGreyDark)
             }

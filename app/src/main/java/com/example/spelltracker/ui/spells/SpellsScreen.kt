@@ -47,6 +47,12 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalView
+import android.view.HapticFeedbackConstants
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -74,13 +80,13 @@ fun SpellsScreen(
 ) {
     val state by viewModel.state.collectAsState()
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(AppColors.ScreenGradient)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                stringResource(R.string.spells_title_with_count, state.visibleSpells.size),
+                stringResource(if (state.showPreparedOnly) R.string.prepared_label else R.string.spells_title_with_count, state.visibleSpells.size),
                 modifier = Modifier.weight(1f),
                 color = AppColors.TextWhite,
                 fontWeight = FontWeight.SemiBold,
@@ -177,7 +183,6 @@ private fun activeFilterCount(s: SpellsState): Int {
         if (concentration != TriState.ANY) n++
         if (requiredComponents.isNotEmpty()) n++
     }
-    if (s.showPreparedOnly) n++
     return n
 }
 
@@ -651,6 +656,12 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
         onValueChange = onChange,
         placeholder = { Text(stringResource(R.string.spells_search_placeholder), color = AppColors.TextGrey) },
         leadingIcon = { Icon(Icons.Filled.Search, null, tint = AppColors.Gold) },
+        shape = RoundedCornerShape(16.dp),
+        trailingIcon = if (value.isEmpty()) null else ({
+            IconButton(onClick = { onChange("") }) {
+                Icon(Icons.Filled.Close, stringResource(R.string.clear_search), tint = AppColors.TextWhite)
+            }
+        }),
         singleLine = true,
         modifier = Modifier
             .fillMaxWidth()
@@ -672,22 +683,32 @@ private fun SpellRow(
     onToggle: () -> Unit,
     onClick: () -> Unit,
 ) {
+    val view = LocalView.current
+    val label = stringResource(if (isPrepared) R.string.unprepare_spell else R.string.prepare_spell, spell.name)
+    val bg by animateColorAsState(if (isPrepared) AppColors.CardBgLighter else AppColors.CardBg,
+        tween(180), label = "spellBackground")
+    val edge by animateColorAsState(if (isPrepared) AppColors.GoldDeep else AppColors.Outline,
+        tween(180), label = "spellOutline")
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(AppColors.CardBg)
-            .border(1.dp, AppColors.Outline, RoundedCornerShape(12.dp))
+            .background(bg)
+            .border(1.dp, edge, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(
             checked = isPrepared,
-            onCheckedChange = { onToggle() },
+            modifier = Modifier.semantics { contentDescription = label },
+            onCheckedChange = {
+                onToggle()
+                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            },
             colors = CheckboxDefaults.colors(
                 checkedColor = AppColors.Gold,
-                uncheckedColor = AppColors.Outline,
+                uncheckedColor = AppColors.TextGreyDark,
                 checkmarkColor = AppColors.BgDark,
             ),
         )
@@ -700,7 +721,7 @@ private fun SpellRow(
                 color = AppColors.TextWhite,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             val subtitle = subtitleFor(spell)
@@ -713,9 +734,6 @@ private fun SpellRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-        }
-        if (isPrepared) {
-            Icon(Icons.Filled.Check, null, tint = AppColors.Gold, modifier = Modifier.size(18.dp))
         }
     }
 }

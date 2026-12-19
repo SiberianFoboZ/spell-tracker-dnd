@@ -25,6 +25,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import android.view.HapticFeedbackConstants
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +54,7 @@ fun HpScreen(viewModel: HpViewModel) {
     val state by viewModel.state.collectAsState()
     var showHpEditDialog by remember { mutableStateOf(false) }
     var showHitDiceEditDialog by remember { mutableStateOf(false) }
+    val view = LocalView.current
     val emptyHint = stringResource(R.string.hp_empty_hint)
 
     LazyColumn(
@@ -58,7 +67,10 @@ fun HpScreen(viewModel: HpViewModel) {
                 state = state,
                 onEditClick = { showHpEditDialog = true },
                 emptyHint = emptyHint,
-                onAdjust = viewModel::adjustCurrentHp,
+                onAdjust = {
+                    viewModel.adjustCurrentHp(it)
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                },
             )
         }
         item {
@@ -126,7 +138,7 @@ private fun HpHealthSection(
                                 ) {
                                     Text(
                                         (if (damage) "−" else "+") + amount,
-                                        color = if (!enabled) AppColors.TextGreyDark else if (damage) AppColors.Error else AppColors.Gold,
+                                        color = if (!enabled) AppColors.TextGreyDark else if (damage) AppColors.Error else AppColors.Mint,
                                         fontSize = 18.sp, fontWeight = FontWeight.Bold,
                                     )
                                 }
@@ -150,6 +162,15 @@ private fun HpCard(
     onEditClick: () -> Unit,
 ) {
     val hp = state.hp
+    val fraction = hp.currentHp.toFloat() / hp.maxHp
+    val progress by animateFloatAsState(fraction, tween(260), label = "hpProgress")
+    val tint by animateColorAsState(
+        when {
+            fraction <= .25f -> AppColors.Error
+            fraction <= .5f -> AppColors.Gold
+            else -> AppColors.Mint
+        }, tween(220), label = "hpTint",
+    )
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -159,21 +180,27 @@ private fun HpCard(
             .background(AppColors.CardBg)
             .border(1.dp, AppColors.Outline, RoundedCornerShape(12.dp))
             .clickable(onClick = onEditClick)
+            .animateContentSize()
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
-        Text(
-            text = stringResource(R.string.hp_value_format, hp.currentHp, hp.maxHp),
-            color = if (hp.currentHp == 0) AppColors.Error else AppColors.Gold,
-            fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.hp_value_format, hp.currentHp, hp.maxHp),
+                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                color = tint, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold,
+            )
+            if (fraction <= .25f) {
+                Text(stringResource(if (hp.currentHp == 0) R.string.no_hp else R.string.low_hp),
+                    fontSize = 13.sp, color = AppColors.Error)
+            }
+        }
         Spacer(Modifier.height(12.dp))
         Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(AppColors.SlotUsed)) {
-            Box(Modifier.fillMaxWidth(hp.currentHp.toFloat() / hp.maxHp).height(10.dp).background(AppColors.Gold))
+            Box(Modifier.fillMaxWidth(progress).height(10.dp).background(tint))
         }
-        if (hp.tempHp > 0) {
-            Spacer(Modifier.height(10.dp))
-            TempHpRow(tempHp = hp.tempHp)
-        }
+        // Keep the quick actions stationary when damage consumes the last temporary HP.
+        Spacer(Modifier.height(10.dp))
+        TempHpRow(tempHp = hp.tempHp)
     }
 }
 
@@ -184,6 +211,9 @@ private fun HpCard(
  */
 @Composable
 private fun TempHpRow(tempHp: Int) {
+    val tint by animateColorAsState(
+        if (tempHp > 0) AppColors.Sky else AppColors.TextGreyDark, label = "temporaryHp",
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -203,13 +233,13 @@ private fun TempHpRow(tempHp: Int) {
             )
             Text(
                 text = stringResource(R.string.hp_temp_description),
-                color = AppColors.TextGreyDark,
-                fontSize = 10.sp,
+                color = AppColors.TextGrey,
+                fontSize = 12.sp, lineHeight = 16.sp,
             )
         }
         Text(
             text = stringResource(R.string.hp_temp_value_format, tempHp),
-            color = AppColors.Gold,
+            color = tint,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -301,11 +331,13 @@ private fun HitDiceCard(
                 )
             }
         }
-        // Кнопка «Потратить» удалена — она дублировала «Короткий
-        // отдых» в bottom-bar. Теперь карточка показывает только
-        // информацию (тип кубика, available, conMod), а трата
-        // выполняется через единую точку входа — кнопку
-        // «Короткий отдых» в нижней панели.
+        if (hd.total > 0) {
+            val fraction by animateFloatAsState(hd.available.toFloat() / hd.total, tween(250), label = "diceProgress")
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)).background(AppColors.SlotUsed)) {
+                Box(Modifier.fillMaxWidth(fraction).height(7.dp).background(AppColors.PurpleLight))
+            }
+        }
     }
 }
 
