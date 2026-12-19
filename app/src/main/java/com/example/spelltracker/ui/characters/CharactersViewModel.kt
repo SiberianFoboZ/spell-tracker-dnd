@@ -37,7 +37,8 @@ class CharactersViewModel(application: Application) : AndroidViewModel(applicati
     fun addCharacter(name: String): Character =
         storage.addCharacter(name.ifBlank { defaultName() })
 
-    /** Переключиться на персонажа. Экран сам сделает `onBack()`. */
+    fun levels(id: Long): Map<String, Int> = storage.characterLevels(id)
+
     fun setActive(id: Long) = storage.setActiveCharacter(id)
 
     /** Удалить персонажа. Нельзя удалить последнего. */

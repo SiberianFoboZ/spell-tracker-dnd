@@ -6,44 +6,22 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Bed
-import androidx.compose.material.icons.filled.LocalCafe
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,167 +30,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.spelltracker.R
-import com.example.spelltracker.data.HitDie
-import com.example.spelltracker.ui.common.swipeableNavigation
 import com.example.spelltracker.ui.theme.AppColors
-import kotlinx.coroutines.flow.collectLatest
 
-/**
- * Экран HP / Hit Dice (Этап HP).
- *
- * Назначение:
- *   - Отслеживание текущих/максимальных/временных HP (PHB правила).
- *   - Управление пулом Hit Dice: total/spent/die/conMod.
- *   - Кнопки длинного/короткого отдыха в TopAppBar (shortRest просто
- *     пока не вызывается из этого экрана — нет смысла, кубики тратятся
- *     через явный диалог «Потратить»; long rest восстанавливает всё).
- *
- * Визуальная иерархия:
- *   1. Карточка «Здоровье» — крупная золотая цифра текущего HP,
- *      под ней «N / max», ниже отдельной строкой temp HP (если > 0).
- *   2. Карточка «Кость здоровья» — total/available, тип кубика,
- *      conMod, кнопка «Потратить».
- *
- * Навигация: открывается свайпом влево с HomeScreen, назад через
- * стрелку в TopAppBar (см. [com.example.spelltracker.ui.nav.Routes.HP]).
- */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HpScreen(
-    viewModel: HpViewModel,
-    onBack: () -> Unit,
-    onSwipeLeft: () -> Unit,
-    onSwipeRight: () -> Unit,
-) {
+fun HpScreen(viewModel: HpViewModel) {
     val state by viewModel.state.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
-
     var showHpEditDialog by remember { mutableStateOf(false) }
     var showHitDiceEditDialog by remember { mutableStateOf(false) }
-    var showHitDiceSpendDialog by remember { mutableStateOf(false) }
+    val emptyHint = stringResource(R.string.hp_empty_hint)
 
-    // Локализованные тексты для диалогов и снекбаров — резолвим здесь,
-    // внутри Composable. stringResource нельзя вызывать внутри LaunchedEffect.
-    val emptyHint         = stringResource(R.string.hp_empty_hint)
-    val noMaxHp           = stringResource(R.string.hit_dice_no_max_hp)
-    val longRestDone      = stringResource(R.string.hp_long_rest_done_toast)
-    val hitDiceSnackbar   = stringResource(R.string.hp_snackbar_hit_dice_spent)
-
-    LaunchedEffect(Unit) {
-        viewModel.events.collectLatest { event ->
-            val msg = when (event) {
-                HpEvent.LongRest -> longRestDone
-                is HpEvent.HitDiceSpent -> {
-                    // Этап HP v2: Snackbar показывает реальные броски,
-                    // не один обобщённый множитель.
-                    val rollsStr = event.rolls.joinToString(", ")
-                    // Один общий формат с 5 плейсхолдерами:
-                    // %1$d healed, %2$d dieSize, %3$s rolls,
-                    // %4$+d conTotal, %5$d count.
-                    String.format(
-                        hitDiceSnackbar,
-                        event.healed,
-                        event.dieSize,
-                        rollsStr,
-                        event.conTotal,
-                        event.count,
-                    )
-                }
-                HpEvent.HitDiceBlockedNoMaxHp -> noMaxHp
-            }
-            snackbarHostState.showSnackbar(msg)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().background(AppColors.ScreenGradient),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        item {
+            HpHealthSection(
+                state = state,
+                onEditClick = { showHpEditDialog = true },
+                emptyHint = emptyHint,
+            )
         }
-    }
-
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.hp_title),
-                        color = AppColors.TextWhite,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            stringResource(R.string.common_back),
-                            tint = AppColors.TextWhite,
-                        )
-                    }
-                },
-                actions = {
-                    // Длинный отдых теперь живёт в bottom-bar `RestButtonsBar`,
-                    // как на HomeScreen (единая стилистика и расположение).
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    // Этап HP: дизайн в едином стиле HomeScreen —
-                    // TopAppBar на тёмном BgDark без контрастного
-                    // «фиолетового прямоугольника» сверху.
-                    containerColor = AppColors.BgDark,
-                    titleContentColor = AppColors.TextWhite,
-                    navigationIconContentColor = AppColors.TextWhite,
-                    actionIconContentColor = AppColors.Gold,
-                ),
-            )
-        },
-        snackbarHost = {
-            // Системный Snackbar, как на HomeScreen — без ручного
-            // override цветов.
-            SnackbarHost(snackbarHostState)
-        },
-        containerColor = AppColors.BgDark,
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                // Радиальный градиент в стиле HomeScreen — единый фон
-                // для всех экранов Spell Tracker.
-                .background(AppColors.ScreenGradient)
-                // Этап HP+: карусельный свайп. ↔ Home (справа),
-                // ↔ Characters (слева).
-                .swipeableNavigation(
-                    onSwipeLeft  = onSwipeLeft,
-                    onSwipeRight = onSwipeRight,
-                ),
-        ) {
-            LazyColumn(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-            ) {
-                item {
-                        HpHealthSection(
-                            state = state,
-                            onEditClick = { showHpEditDialog = true },
-                            emptyHint = emptyHint,
-                        )
-                    }
-                item {
-                    HitDiceSection(
-                        state = state,
-                        onEditClick = { showHitDiceEditDialog = true },
-                    )
-                }
-            }
-            // Этап HP: единый bottom-bar с двумя кнопками отдыха — как
-            // на HomeScreen. Short rest открывает диалог «Потратить
-            // кубик», long rest сбрасывает HP и Hit Dice.
-            RestButtonsBar(
-                shortEnabled = state.hitDice.available > 0 && state.hp.maxHp > 0,
-                onShortRest = { showHitDiceSpendDialog = true },
-                onLongRest = { viewModel.longRest() },
-            )
+        item {
+            HitDiceSection(state = state, onEditClick = { showHitDiceEditDialog = true })
         }
     }
 
@@ -238,17 +84,6 @@ fun HpScreen(
             },
         )
     }
-    if (showHitDiceSpendDialog) {
-        HitDiceSpendDialog(
-            hd = state.hitDice,
-            maxHealable = (state.hp.maxHp - state.hp.currentHp).coerceAtLeast(0),
-            onDismiss = { showHitDiceSpendDialog = false },
-            onApply = { count, rolls ->
-                viewModel.spendHitDice(count, rolls)
-                showHitDiceSpendDialog = false
-            },
-        )
-    }
 }
 
 // =============================================================
@@ -262,7 +97,7 @@ private fun HpHealthSection(
     emptyHint: String,
 ) {
     Column {
-        SectionTitle(R.string.hp_section_hp)
+        SectionTitle(R.string.hp_section_hp, onEditClick)
         Spacer(Modifier.height(10.dp))
         if (state.hp.maxHp == 0) {
             EmptyHintCard(text = emptyHint, onClick = onEditClick)
@@ -396,7 +231,7 @@ private fun HitDiceSection(
     onEditClick: () -> Unit,
 ) {
     Column {
-        SectionTitle(R.string.hp_section_hit_dice)
+        SectionTitle(R.string.hp_section_hit_dice, onEditClick)
         Spacer(Modifier.height(10.dp))
         HitDiceCard(
             hd = state.hitDice,
@@ -479,90 +314,6 @@ private fun HitDiceCard(
     }
 }
 
-/**
- * Нижний бар с двумя кнопками отдыха (Этап HP).
- *
- * Точная копия `RestButtonsBar` с HomeScreen — единая стилистика
- * приложения. Short rest — OutlinedButton (рамка золотом), Long rest —
- * FilledButton (залитая золотом). Фон бара `BgPurpleDeep`,
- * `windowInsetsPadding(WindowInsets.navigationBars)` чтобы кнопки
- * не уезжали за системный nav-bar.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun RestButtonsBar(
-    shortEnabled: Boolean,
-    onShortRest: () -> Unit,
-    onLongRest: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(AppColors.BgPurpleDeep)
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        // Короткий отдых — Outlined (рамка золотом).
-        // Открывает диалог «Потратить кубик» (см. caller).
-        OutlinedButton(
-            onClick = onShortRest,
-            enabled = shortEnabled,
-            modifier = Modifier
-                .weight(1f)
-                .height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            border = androidx.compose.foundation.BorderStroke(1.5.dp, AppColors.GoldDeep),
-        ) {
-            Icon(
-                Icons.Filled.LocalCafe,
-                contentDescription = null,
-                tint = if (shortEnabled) AppColors.Gold else AppColors.TextGreyDark,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.rest_short_title),
-                color = if (shortEnabled) AppColors.Gold else AppColors.TextGreyDark,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                fontSize = 14.sp,
-            )
-        }
-        // Длинный отдых — Filled (залитая золотом).
-        Button(
-            onClick = onLongRest,
-            modifier = Modifier
-                .weight(1f)
-                .height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = AppColors.Gold,
-                contentColor = AppColors.BgDark,
-            ),
-        ) {
-            Icon(
-                Icons.Filled.Bed,
-                contentDescription = null,
-                tint = AppColors.BgDark,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.rest_long_title),
-                color = AppColors.BgDark,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                fontSize = 14.sp,
-            )
-        }
-    }
-}
-
-// =============================================================
-// Пустая карточка-подсказка для случая maxHp = 0
-// =============================================================
-
 @Composable
 private fun EmptyHintCard(text: String, onClick: () -> Unit) {
     Box(
@@ -590,12 +341,19 @@ private fun EmptyHintCard(text: String, onClick: () -> Unit) {
 // =============================================================
 
 @Composable
-private fun SectionTitle(@androidx.annotation.StringRes textRes: Int) {
-    Text(
-        text = stringResource(textRes).uppercase(),
-        color = AppColors.PurpleLight,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.sp,
-    )
+private fun SectionTitle(@androidx.annotation.StringRes textRes: Int, onEdit: () -> Unit) {
+    val label = stringResource(textRes)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = label.uppercase(),
+            modifier = Modifier.weight(1f),
+            color = AppColors.PurpleLight,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 1.sp,
+        )
+        IconButton(onClick = onEdit) {
+            Icon(Icons.Filled.Edit, stringResource(R.string.edit_resource, label), tint = AppColors.Gold)
+        }
+    }
 }

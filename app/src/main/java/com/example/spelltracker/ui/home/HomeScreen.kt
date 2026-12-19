@@ -1,10 +1,6 @@
 package com.example.spelltracker.ui.home
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -12,8 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,67 +15,39 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.Bed
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.LocalCafe
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -93,260 +59,55 @@ import androidx.compose.ui.unit.sp
 import com.example.spelltracker.R
 import com.example.spelltracker.data.Classes
 import com.example.spelltracker.nameRes
-import com.example.spelltracker.ui.common.swipeableNavigation
 import com.example.spelltracker.ui.theme.AppColors
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 
-/**
- * Главный экран (Spell Tracker). Содержит:
- *   - Заголовок
- *   - Панель эффективного caster level (большая золотая цифра)
- *   - 3×3 сетку карточек классов с полем ввода уровня
- *   - Секцию «Ячейки заклинаний» — кликабельные строки уровней (Этап 16)
- *       * Обычные классы: I..IX
- *       * Пакт-магия Колдуна: встроена в общий список (с подписью «Колдун»)
- *   - Нижнюю панель: «Короткий отдых» (Outlined) + «Длинный отдых» (Filled)
- *   - FAB → переход на экран «Заклинания»
- *
- * Логика строк (Этап 16):
- *   - Тап по **всей строке** уровня тратит первую доступную ячейку
- *     (золотой блок становится серым по порядку слева направо).
- *   - Тап по отдельному серому блоку **запрещён** — он не реактивен.
- *   - Восстановление — только через кнопки отдыха в нижней панели.
- *
- * Состояния:
- *   - [restDialog]: подтверждение короткого/длинного отдыха (AlertDialog)
- *   - [snackbarHostState]: «Ячейки Колдуна восстановлены» /
- *     «Все ячейки восстановлены» (Material 3 Snackbar)
- *   - [classesExpanded] (Этап 20): сворачивание секции «Классы».
- *     По умолчанию **false** — секция свёрнута, чтобы разгрузить
- *     главный экран (просьба пользователя «поле классы должно
- *     скрываться под slidebar»). Сохраняется через
- *     `rememberSaveable` между пересозданиями Activity.
- *   - [showAddCustomSlotSheet] (Этап 20): модалка для добавления
- *     пользовательской ячейки (см. [AddCustomSlotSheet]).
- */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
-    onOpenSpells: () -> Unit,
     onEditCustomSlot: (Long) -> Unit,
-    onOpenCharacters: () -> Unit,
-    onOpenHp: () -> Unit,
-    onOpenSettings: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
-    var restDialog by remember { mutableStateOf<RestKind?>(null) }
-    // Этап HP+: карусельный свайп. Линейка: Home ↔ HP ↔ Characters ↔
-    // Settings ↔ Home (зациклено). Свайп влево → следующий (HP),
-    // свайп вправо → предыдущий (Characters). Логика жестов вынесена
-    // в [com.example.spelltracker.ui.common.swipeableNavigation].
     var classesExpanded by rememberSaveable { mutableStateOf(false) }
-    // Этап 20: модалка добавления пользовательской ячейки.
     var showAddCustomSlotSheet by remember { mutableStateOf(false) }
 
-    // Snackbar события от VM. collectLatest отменяет предыдущий
-    // showSnackbar при поступлении нового — гарантирует, что всегда
-    // виден самый свежий результат.
-    //
-    // Строки резолвим ЗДЕСЬ (в Composable-контексте) — внутри лямбды
-    // LaunchedEffect вызывать stringResource нельзя.
-    val shortRestMsg    = stringResource(R.string.rest_short_done)
-    val longRestMsg     = stringResource(R.string.rest_long_done)
-    val arcanumRestMsg  = stringResource(R.string.arcanum_blocked_short_rest)
-    LaunchedEffect(Unit) {
-        viewModel.events.collectLatest { event ->
-            val msg = when (event) {
-                HomeEvent.ShortRest               -> shortRestMsg
-                HomeEvent.LongRest                -> longRestMsg
-                HomeEvent.ArcanumShortRestBlocked -> arcanumRestMsg
-            }
-            snackbarHostState.showSnackbar(msg)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().background(AppColors.ScreenGradient),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item { EffectiveLevelPanel(state.casterLevel, state.spellMode) }
+        // Этап 20: секция «Классы» свёрнута по умолчанию,
+        // чтобы разгрузить главный экран. Заголовок кликабельный
+        // — раскрывает/скрывает сетку классов с анимацией.
+        item {
+            CollapsibleClassesSection(
+                viewModel = viewModel,
+                expanded = classesExpanded,
+                onToggle = { classesExpanded = !classesExpanded },
+                // Этап 20 v2: «+» в сетке классов открывает
+                // bottom sheet добавления пользовательской ячейки.
+                onAddCustomSlot = { showAddCustomSlotSheet = true },
+            )
+        }
+        if (state.pactSlot != null) {
+            item { PactMagicSection(state, viewModel) }
+        }
+        item { SpellSlotsSection(state, viewModel) }
+        // Этап 17: арканумы Колдуна (VI..IX) — сразу после ячеек.
+        // Секция условно рендерит строки по warlockLevel:
+        //   < 11         → «Доступно с 11 уровня»
+        //   11+          → 1..4 строки (по уровню)
+        item { ArcanumsSection(state, viewModel) }
+        item {
+            CustomSlotsSection(
+                slots = state.customSlots,
+                onAdd = { showAddCustomSlotSheet = true },
+                onRowClick = { slot -> viewModel.onCustomRowClick(slot) },
+                onRowLongPress = { slot -> onEditCustomSlot(slot.id) },
+            )
         }
     }
 
-    Scaffold(
-        snackbarHost = {
-            SnackbarHost(snackbarHostState) { data ->
-                Snackbar(
-                    snackbarData = data,
-                    containerColor = AppColors.CardBgLighter,
-                    contentColor   = AppColors.Gold,
-                )
-            }
-        },
-        topBar = {
-            // Тонкая панель с одной action-кнопкой — переход в Настройки.
-            // Заголовка на Home нет: «Spell Tracker» + подзаголовок
-            // уже отрисованы [Header] в самом контенте, дублировать
-            // в TopAppBar смысла нет.
-            //
-            // Фон — сплошной [AppColors.BgPurpleDeep], НЕ прозрачный.
-            // Раньше был Color.Transparent, и над прозрачным Scaffold'ом
-            // (containerColor=Transparent) проступал тёмный фон окна —
-            // получалось «чёрное поле» с иконкой-глобусом, плохо
-            // читаемое. Теперь TopAppBar визуально сливается с фоном
-            // верхней части градиента.
-            CenterAlignedTopAppBar(
-                title = {},
-                actions = {
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(
-                            imageVector = Icons.Filled.Settings,
-                            contentDescription = stringResource(R.string.settings_open_content_description),
-                            tint = AppColors.TextWhite,
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = AppColors.BgPurpleDeep,
-                    titleContentColor = AppColors.TextWhite,
-                    actionIconContentColor = AppColors.TextWhite,
-                ),
-            )
-        },
-        bottomBar = {
-            RestButtonsBar(
-                onShortRest = { restDialog = RestKind.Short },
-                onLongRest  = { restDialog = RestKind.Long },
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onOpenSpells,
-                containerColor = AppColors.Gold,
-                contentColor   = AppColors.BgDark,
-                shape = RoundedCornerShape(16.dp),
-            ) {
-                Icon(
-                    Icons.Filled.AutoStories,
-                    contentDescription = stringResource(R.string.home_fab_open_spells_content_description),
-                )
-            }
-        },
-        containerColor = Color.Transparent,    // фон рисуем сами радиальным градиентом
-        contentColor   = AppColors.TextWhite,
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .background(AppColors.ScreenGradient)
-                .windowInsetsPadding(WindowInsets.statusBars),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .imePadding(),
-            ) {
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        // Этап HP+: общий свайп-хендлер (см. ui/common).
-                        // Линейка: ↔ HP, ↔ Characters.
-                        .swipeableNavigation(
-                            onSwipeLeft  = onOpenHp,
-                            onSwipeRight = onOpenCharacters,
-                        ),
-                    contentPadding = PaddingValues(
-                        start = 16.dp, end = 16.dp,
-                        top = 8.dp, bottom = 88.dp,   // bottom space под FAB
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    item { Header() }
-                    item { EffectiveLevelPanel(state.casterLevel, state.spellMode) }
-                    // Этап 20: секция «Классы» свёрнута по умолчанию,
-                    // чтобы разгрузить главный экран. Заголовок кликабельный
-                    // — раскрывает/скрывает сетку классов с анимацией.
-                    item {
-                        CollapsibleClassesSection(
-                            viewModel = viewModel,
-                            expanded = classesExpanded,
-                            onToggle = { classesExpanded = !classesExpanded },
-                            // Этап 20 v2: «+» в сетке классов открывает
-                            // bottom sheet добавления пользовательской ячейки.
-                            onAddCustomSlot = { showAddCustomSlotSheet = true },
-                        )
-                    }
-                    if (state.pactSlot != null) {
-                        item { PactMagicSection(state, viewModel) }
-                    }
-                    item { SpellSlotsSection(state, viewModel) }
-                    // Этап 17: арканумы Колдуна (VI..IX) — сразу после ячеек.
-                    // Секция условно рендерит строки по warlockLevel:
-                    //   < 11         → «Доступно с 11 уровня»
-                    //   11+          → 1..4 строки (по уровню)
-                    item { ArcanumsSection(state, viewModel) }
-                    // Этап 20: «Пользовательские ячейки» (универсальный
-                    // конструктор). Идёт последним — это отдельный тип
-                    // ресурса, не привязан к PHB. Кнопка добавления
-                    // перенесена в [AddClassButton] внутри сетки классов
-                    // (Этап 20 v2).
-                    item {
-                        CustomSlotsSection(
-                            slots = state.customSlots,
-                            onRowClick = { slot -> viewModel.onCustomRowClick(slot) },
-                            onRowLongPress = { slot -> onEditCustomSlot(slot.id) },
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    // ─────────── Диалог подтверждения отдыха ───────────
-    restDialog?.let { kind ->
-        val isShort = kind == RestKind.Short
-        AlertDialog(
-            onDismissRequest = { restDialog = null },
-            title = {
-                Text(
-                    stringResource(
-                        if (isShort) R.string.rest_short_confirm_title
-                        else R.string.rest_long_confirm_title,
-                    )
-                )
-            },
-            text = {
-                Text(
-                    stringResource(
-                        if (isShort) R.string.rest_short_confirm_body
-                        else R.string.rest_long_confirm_body,
-                    )
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (isShort) viewModel.shortRest() else viewModel.longRest()
-                    restDialog = null
-                }) {
-                    Text(
-                        stringResource(
-                            if (isShort) R.string.rest_short_title
-                            else R.string.rest_long_title,
-                        ),
-                        color = AppColors.Gold,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { restDialog = null }) {
-                    Text(stringResource(R.string.common_cancel), color = AppColors.TextGrey)
-                }
-            },
-            containerColor   = AppColors.CardBg,
-            titleContentColor = AppColors.TextWhite,
-            textContentColor  = AppColors.TextGrey,
-        )
-    }
-
-    // ─────────── Этап 20: модалка добавления пользовательской ячейки ───────────
     if (showAddCustomSlotSheet) {
         AddCustomSlotSheet(
             onDismiss = { showAddCustomSlotSheet = false },
@@ -361,34 +122,6 @@ fun HomeScreen(
         )
     }
 }
-
-/** Тип подтверждаемого отдыха (для диалога). */
-private enum class RestKind { Short, Long }
-
-// =============================================================
-// Заголовок
-// =============================================================
-
-@Composable
-private fun Header() {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(R.string.app_name),
-            color = AppColors.TextWhite,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = stringResource(R.string.app_subtitle),
-            color = AppColors.TextGrey,
-            fontSize = 13.sp,
-        )
-    }
-}
-
-// =============================================================
-// Панель caster level (Этап 26: + индикатор режима)
-// =============================================================
 
 /**
  * Большая золотая цифра + подпись режима («Монокласс · Паладин» /
@@ -1092,94 +825,11 @@ private fun ArcanumRow(
     }
 }
 
-// =============================================================
-// Нижняя панель: две кнопки отдыха (Этап 15)
-// =============================================================
-
-@Composable
-private fun RestButtonsBar(
-    onShortRest: () -> Unit,
-    onLongRest: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(AppColors.BgPurpleDeep)
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        // Короткий отдых — Outlined (рамка золотом)
-        OutlinedButton(
-            onClick = onShortRest,
-            modifier = Modifier
-                .weight(1f)
-                .height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            border = androidx.compose.foundation.BorderStroke(1.5.dp, AppColors.GoldDeep),
-        ) {
-            Icon(
-                Icons.Filled.LocalCafe,
-                contentDescription = null,
-                tint = AppColors.Gold,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                stringResource(R.string.rest_short_title),
-                color = AppColors.Gold,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                fontSize = 14.sp,
-            )
-        }
-        // Длинный отдых — Filled (залитая золотом)
-        Button(
-            onClick = onLongRest,
-            modifier = Modifier
-                .weight(1f)
-                .height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = AppColors.Gold,
-                contentColor   = AppColors.BgDark,
-            ),
-        ) {
-            Icon(
-                Icons.Filled.Bed,
-                contentDescription = null,
-                tint = AppColors.BgDark,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                stringResource(R.string.rest_long_title),
-                color = AppColors.BgDark,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                fontSize = 14.sp,
-            )
-        }
-    }
-}
-
-// =============================================================
-// Утилиты
-// =============================================================
-
 private fun romanLevel(n: Int): String = when (n) {
     1 -> "I"; 2 -> "II"; 3 -> "III"; 4 -> "IV"
     5 -> "V"; 6 -> "VI"; 7 -> "VII"; 8 -> "VIII"; 9 -> "IX"
     else -> n.toString()
 }
-
-// =============================================================
-// Этап 20: сворачиваемая секция «Классы» + новый раздел
-// «Пользовательские ячейки» (универсальный конструктор)
-// =============================================================
-
-/** Таймаут удержания для перехода в режим редактирования (1.5 секунды). */
-private const val LONG_PRESS_TIMEOUT_MS: Long = 1500L
 
 /**
  * Секция «Классы» (Этап 20: сворачиваемая).
@@ -1234,30 +884,22 @@ private fun CollapsibleClassesSection(
     }
 }
 
-/**
- * Секция «Пользовательские ячейки» (Этап 20, ревизия v2).
- *
- * - Заголовок (без `+` — он перенесён в сетку классов, см.
- *   [AddClassButton] в [ClassesGrid])
- * - Список [CustomSlotRow]
- * - Пустое состояние с подсказкой про «разверните Классы»,
- *   потому что кнопка `+` теперь находится там
- *
- * Каждая строка:
- *   - тап → потратить одну ячейку ([onRowClick])
- *   - удержание 3с → редактирование ([onRowLongPress], обычно
- *     `nav.navigate("customslot/$id")` в вызывающем коде)
- */
 @Composable
 private fun CustomSlotsSection(
     slots: List<com.example.spelltracker.data.CustomSlot>,
+    onAdd: () -> Unit,
     onRowClick: (com.example.spelltracker.data.CustomSlot) -> Unit,
     onRowLongPress: (com.example.spelltracker.data.CustomSlot) -> Unit,
 ) {
     Column {
         // Этап 20 v2: «+» перенесён в [AddClassButton] внутри сетки
         // классов. Заголовок секции — простой [SectionTitle].
-        SectionTitle(R.string.home_section_custom_slots)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { SectionTitle(R.string.home_section_custom_slots) }
+            IconButton(onClick = onAdd) {
+                Icon(Icons.Filled.Add, stringResource(R.string.home_class_add_custom_content_description), tint = AppColors.Gold)
+            }
+        }
         Spacer(Modifier.height(10.dp))
         if (slots.isEmpty()) {
             // Пустое состояние — подсказка, что кнопка добавления
@@ -1282,44 +924,7 @@ private fun CustomSlotsSection(
     }
 }
 
-/**
- * Строка одной пользовательской ячейки (Этап 20, фикс long-press v2).
- *
- * Визуально похожа на [SpellSlotRow], но:
- *   - **заголовок** сверху (название: «Дыхание дракона» и т.п.)
- *   - **бейдж** содержит тип кубика (`d6`) вместо римского номера
- *     уровня заклинания (отсюда просьба пользователя «тип кубика
- *     отображается текстом в замен уровня ячейки»)
- *   - **счётчик** `X / Y` справа внизу
- *
- * Жесты:
- *   - короткий тап → [onRowClick] (потратить ячейку, если есть куда)
- *   - удержание 3с → [onLongPress] (открыть экран редактирования)
- *
- * Реализация long press 3с: используем `MutableInteractionSource` +
- * `LaunchedEffect(isPressed)`. Когда палец прижат (`isPressed = true`),
- * запускается корутина, которая ждёт 3с и вызывает [onLongPress].
- * Если палец отпущен раньше — `isPressed` сбрасывается в false,
- * корутина отменяется, [onLongPress] не вызывается. `clickable`
- * при этом успевает вызвать [onRowClick] (стандартное поведение
- * `onClick` — отпускание пальца внутри clickable).
- *
- * **Фикс long-press v2 (отзыв пользователя):** до фикса
- * `clickable.onClick` срабатывал **и после** успешного long press —
- * пользователь удерживал 3с, переходил в режим редактирования, а при
- * отпускании пальца ячейка всё равно тратилась. Лечится флагом
- * [longPressHandled]:
- *   - В LaunchedEffect сбрасываем флаг в начале каждого нажатия и
- *     ставим `true` после `delay(3000)` + `onLongPress()`.
- *   - В `clickable.onClick` сначала запоминаем значение флага, потом
- *     сбрасываем (для следующего нажатия), и вызываем [onRowClick]
- *     только если флаг был `false` на момент релиза.
- *
- * Сброс делается **в двух местах** (LaunchedEffect + clickable.onClick)
- * намеренно: гарантирует, что даже если пользователь прервёт
- * взаимодействие (например, длинный press + закрытие экрана
- * редактирования), следующее короткое нажатие снова тратит ячейку.
- */
+
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun CustomSlotRow(
@@ -1349,15 +954,20 @@ private fun CustomSlotRow(
     ) {
         // Заголовок — крупно (16sp), как у остальных рядов ячеек.
         // Раньше был 14sp — слишком мелкий по сравнению с бейджем.
-        Text(
-            text = slot.title.ifBlank { stringResource(R.string.home_custom_slot_no_title) },
-            color = AppColors.TextWhite,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = slot.title.ifBlank { stringResource(R.string.home_custom_slot_no_title) },
+                color = AppColors.TextWhite,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = onLongPress) {
+                Icon(Icons.Filled.Edit, stringResource(R.string.edit_resource, slot.title), tint = AppColors.Gold)
+            }
+        }
         Spacer(Modifier.height(8.dp))
         // Ряд: бейдж (56dp) + ячейки — структура 1-в-1 как у PactMagicRow,
         // чтобы все ряды выглядели единообразно.

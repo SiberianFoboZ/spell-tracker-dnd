@@ -36,8 +36,8 @@ android {
         applicationId = "com.example.spelltracker"
         minSdk = 24
         targetSdk = 36
-        versionCode = 19
-        versionName = "2.8.0"
+        versionCode = 20
+        versionName = "2.9.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -97,10 +97,9 @@ android {
                 val dir = file("build/outputs/apk/$variant")
                 val original = file("$dir/app-$variant.apk")
                 val renamed = file("$dir/spell-tracker-v$vName.apk")
-                if (original.exists()) {
-                    if (renamed.exists()) renamed.delete()
-                    original.renameTo(renamed)
-                }
+                // AGP обновляет исходный APK при инкрементальной сборке.
+                // Его путь также используется в output-metadata.json.
+                original.copyTo(renamed, overwrite = true)
             }
         }
     }
@@ -153,6 +152,8 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }
 
 // ─── Этап N: build-time preprocessing справочника заклинаний ───

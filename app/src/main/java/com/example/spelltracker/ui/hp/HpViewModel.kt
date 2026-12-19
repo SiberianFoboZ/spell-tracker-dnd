@@ -29,9 +29,6 @@ import kotlinx.coroutines.launch
  * списал кубик, но HP не восстановил).
  */
 sealed interface HpEvent {
-    /** Длинный отдых выполнен — HP = max, temp = 0, Hit Dice восстановлены. */
-    object LongRest : HpEvent
-
     /**
      * Потрачено [count] кубиков, восстановлено [healed] HP.
      *
@@ -87,14 +84,7 @@ data class HpState(
  * [SpellStorage.hpAndHitDice]. Эмитит [HpEvent] в [events]
  * для отображения Snackbar.
  *
- * Намеренно НЕ вызывает [SpellStorage.shortRest]/[longRest] напрямую —
- * эти мутации уже используются из HomeViewModel и должны срабатывать
- * глобально (shortRest сбрасывает пакт-магию Колдуна + custom slots,
- * которых у HP-экрана нет). Здесь только узкоспециализированные
- * мутации: setMaxHp, setCurrentHp, setTempHp, spendHitDice.
- *
- * Длинный отдых с HP-стороны проксируется через [longRest] →
- * [SpellStorage.longRest] (там же восстановление HD по половине).
+ * Оба вида отдыха выполняются через HomeViewModel на всех вкладках.
  */
 class HpViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -170,19 +160,6 @@ class HpViewModel(application: Application) : AndroidViewModel(application) {
                 dieSize = hd.die.maxValue,
             ))
         }
-    }
-
-    // ─────────── Отдых ───────────
-
-    /**
-     * Длинный отдых из HP-экрана — проксирует в [SpellStorage.longRest],
-     * который помимо HP восстановит также ячейки заклинаний / пакт /
-     * арканумы / custom slots. Намеренно единая точка отдыха для всех
-     * ресурсов, чтобы пользователь не держал в голове «откуда отдыхать».
-     */
-    fun longRest() {
-        storage.longRest()
-        viewModelScope.launch { _events.emit(HpEvent.LongRest) }
     }
 
     /** Полный сброс (debug-only): maxHp остаётся, current → max, temp → 0, spent → 0. */

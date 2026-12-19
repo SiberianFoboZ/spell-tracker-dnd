@@ -24,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Check
@@ -35,7 +34,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -46,9 +44,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -70,118 +66,78 @@ import com.example.spelltracker.data.TriState
 import com.example.spelltracker.nameRes
 import com.example.spelltracker.ui.theme.AppColors
 
-/**
- * Экран списка заклинаний (v2.1 — фильтры переработаны).
- *
- * Что изменилось в v2.1 (после UX-теста):
- *   • Расы убраны из фильтра (перегружали BottomSheet, не давали
- *     осмысленного сужения списка).
- *   • Компоненты теперь ОДИН multi-select row (В / С / М / Расх) —
- *     4 отдельных TriState-строки слились в один с AND-семантикой.
- *   • Подклассы — компактный checkbox-list (вместо clunky FlowRow из
- *     110+ чипов). Каждая строка: чекбокс + название, всё плотно.
- *
- * ВАЖНО: внутри @Composable циклы по коллекциям — `for ... in ...`.
- * `forEach { }` лямбда — НЕ @Composable, вызов Composable внутри неё
- * вызовет ошибку компиляции.
- */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SpellsScreen(
     viewModel: SpellsViewModel,
-    onBack: () -> Unit,
     onOpenSpell: (Long) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    val n = state.visibleSpells.size
-                    Text(
-                        text = stringResource(R.string.spells_title_with_count, n),
-                        color = AppColors.TextWhite,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            stringResource(R.string.common_back),
-                            tint = AppColors.TextWhite,
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.spells_title_with_count, state.visibleSpells.size),
+                modifier = Modifier.weight(1f),
+                color = AppColors.TextWhite,
+                fontWeight = FontWeight.SemiBold,
+            )
+            PreparedToggleAction(
+                showPreparedOnly = state.showPreparedOnly,
+                preparedCount = state.preparedCount,
+                onToggle = viewModel::togglePreparedOnly,
+            )
+        }
+        if (state.isLoading) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = AppColors.Gold)
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxSize()) {
+                SearchField(
+                    value = state.filters.search,
+                    onChange = viewModel::setSearch,
+                )
+                FilterButton(
+                    activeCount = activeFilterCount(state),
+                    onClick = { viewModel.setShowFiltersSheet(true) },
+                )
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentPadding = PaddingValues(
+                        start = 12.dp, end = 12.dp, top = 8.dp, bottom = 16.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(state.visibleSpells, key = { it.id }) { spell ->
+                        SpellRow(
+                            spell = spell,
+                            isPrepared = state.preparedIds.contains(spell.id),
+                            onToggle = { viewModel.togglePrepared(spell.id) },
+                            onClick = { onOpenSpell(spell.id) },
                         )
                     }
-                },
-                actions = {
-                    PreparedToggleAction(
-                        showPreparedOnly = state.showPreparedOnly,
-                        preparedCount = state.preparedCount,
-                        onToggle = viewModel::togglePreparedOnly,
-                    )
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = AppColors.BgPurpleDeep,
-                ),
-            )
-        },
-        containerColor = AppColors.BgDark,
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .background(AppColors.BgDark),
-        ) {
-            if (state.isLoading) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = AppColors.Gold)
-                }
-            } else {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    SearchField(
-                        value = state.filters.search,
-                        onChange = viewModel::setSearch,
-                    )
-                    FilterButton(
-                        activeCount = activeFilterCount(state),
-                        onClick = { viewModel.setShowFiltersSheet(true) },
-                    )
-                    LazyColumn(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentPadding = PaddingValues(
-                            start = 12.dp, end = 12.dp, top = 8.dp, bottom = 16.dp
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(state.visibleSpells, key = { it.id }) { spell ->
-                            SpellRow(
-                                spell = spell,
-                                isPrepared = state.preparedIds.contains(spell.id),
-                                onToggle = { viewModel.togglePrepared(spell.id) },
-                                onClick = { onOpenSpell(spell.id) },
-                            )
-                        }
-                        if (state.visibleSpells.isEmpty()) {
-                            item {
-                                val msg = when {
-                                    state.showPreparedOnly && state.preparedCount == 0 ->
-                                        stringResource(R.string.spells_empty_no_prepared)
-                                    state.showPreparedOnly ->
-                                        stringResource(R.string.spells_empty_no_prepared_with_filters)
-                                    else ->
-                                        stringResource(R.string.spells_empty_no_match)
-                                }
-                                Text(
-                                    msg,
-                                    color = AppColors.TextGrey,
-                                    fontSize = 13.sp,
-                                    modifier = Modifier.padding(16.dp),
-                                )
+                    if (state.visibleSpells.isEmpty()) {
+                        item {
+                            val msg = when {
+                                state.showPreparedOnly && state.preparedCount == 0 ->
+                                    stringResource(R.string.spells_empty_no_prepared)
+                                state.showPreparedOnly ->
+                                    stringResource(R.string.spells_empty_no_prepared_with_filters)
+                                else ->
+                                    stringResource(R.string.spells_empty_no_match)
                             }
+                            Text(
+                                msg,
+                                color = AppColors.TextGrey,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(16.dp),
+                            )
                         }
                     }
                 }
