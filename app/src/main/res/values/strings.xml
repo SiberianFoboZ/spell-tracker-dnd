@@ -64,7 +64,7 @@
 
     <!-- ─── Главный экран: ячейки заклинаний ─── -->
     <string name="home_section_spell_slots">Ячейки заклинаний</string>
-    <string name="home_spell_slots_empty">Нет доступных ячеек — укажите уровень хотя бы одного заклинателя.</string>
+    <string name="home_spell_slots_empty">Выберите класс и уровень в панели выше.</string>
 
     <!-- ─── Главный экран: арканумы ─── -->
     <string name="home_section_arcanums">Арканумы</string>
@@ -72,7 +72,7 @@
     <string name="home_arcanum_empty">Нет доступных арканумов</string>
 
     <!-- ─── Главный экран: пользовательские ячейки ─── -->
-    <string name="home_section_custom_slots">Пользовательские ячейки</string>
+    <string name="home_section_custom_slots">Другие ресурсы</string>
     <string name="home_custom_slots_empty">Нажмите «+», чтобы добавить ресурс.</string>
     <string name="home_custom_slot_no_title">Без названия</string>
     <string name="home_custom_slot_rest_short">К</string>
@@ -413,4 +413,16 @@
     <string name="rest_confirm">Отдохнуть</string>
     <string name="rest_no_dice">Без костей</string>
     <string name="rest_with_dice">Потратить кости хитов…</string>
+    <string name="manage_levels">Классы и уровни</string>
+    <string name="apply_levels">Применить</string>
+    <string name="add_level">Повысить уровень · %1$s</string>
+    <string name="remove_level">Снизить уровень · %1$s</string>
+    <string name="spend_one">Потратить · %1$s</string>
+    <string name="restore_one">Вернуть · %1$s</string>
+    <string name="available_count">Осталось %1$d из %2$d</string>
+    <string name="resource_help">Нажмите на шкалу, чтобы потратить ячейку. Стрелка вернёт одну.</string>
+    <string name="hp_damage">Урон</string>
+    <string name="hp_heal">Лечение</string>
+    <string name="hp_damage_amount">Получить урон · %1$d</string>
+    <string name="hp_heal_amount">Вылечить · %1$d</string>
 </resources>

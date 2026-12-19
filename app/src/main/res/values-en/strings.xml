@@ -54,7 +54,7 @@
 
     <!-- ─── Home: Spell Slots ─── -->
     <string name="home_section_spell_slots">Spell Slots</string>
-    <string name="home_spell_slots_empty">No available slots — set at least one caster\'s level.</string>
+    <string name="home_spell_slots_empty">Choose a class and level above.</string>
 
     <!-- ─── Home: Arcanums ─── -->
     <string name="home_section_arcanums">Arcanums</string>
@@ -62,7 +62,7 @@
     <string name="home_arcanum_empty">No arcanums available</string>
 
     <!-- ─── Home: Custom Slots ─── -->
-    <string name="home_section_custom_slots">Custom Slots</string>
+    <string name="home_section_custom_slots">Other resources</string>
     <string name="home_custom_slots_empty">Tap + to add a resource.</string>
     <string name="home_custom_slot_no_title">Untitled</string>
     <string name="home_custom_slot_rest_short">S</string>
@@ -400,4 +400,16 @@
     <string name="rest_confirm">Rest</string>
     <string name="rest_no_dice">Without dice</string>
     <string name="rest_with_dice">Spend Hit Dice…</string>
+    <string name="manage_levels">Classes and levels</string>
+    <string name="apply_levels">Apply</string>
+    <string name="add_level">Level up · %1$s</string>
+    <string name="remove_level">Level down · %1$s</string>
+    <string name="spend_one">Spend · %1$s</string>
+    <string name="restore_one">Restore · %1$s</string>
+    <string name="available_count">%1$d of %2$d left</string>
+    <string name="resource_help">Tap a bar to spend one. Tap the arrow to restore one.</string>
+    <string name="hp_damage">Damage</string>
+    <string name="hp_heal">Healing</string>
+    <string name="hp_damage_amount">Take %1$d damage</string>
+    <string name="hp_heal_amount">Heal %1$d HP</string>
 </resources>

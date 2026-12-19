@@ -135,6 +135,12 @@ class SpellStorage private constructor(context: Context) {
         persistCurrentCharacter()
     }
 
+    fun applyClassLevels(levels: Map<String, Int>) {
+        _classLevels.value = levels.mapValues { it.value.coerceIn(0, 20) }
+        applySlotTable()
+        applyWarlockSlots()
+    }
+
     fun useSlot(spellLevel: Int) {
         val total = getSlotTotal(spellLevel)
         val used = getSlotUsed(spellLevel)
@@ -353,25 +359,15 @@ class SpellStorage private constructor(context: Context) {
         persistCurrentCharacter()
     }
 
-    fun useCustomSlot(id: Long) {
-        val current = _customSlots.value
-        val target = current.find { it.id == id } ?: return
-        if (target.used >= target.total) return
-        _customSlots.update { list ->
-            list.map { slot ->
-                if (slot.id == id) slot.copy(used = slot.used + 1) else slot
-            }
-        }
-        persistCurrentCharacter()
+    fun useCustomSlot(id: Long) = adjustCustomSlot(id, 1)
+
+    fun restoreCustomSlot(id: Long) = adjustCustomSlot(id, -1)
+
+    private fun adjustCustomSlot(id: Long, delta: Int) {
+        val slot = _customSlots.value.find { it.id == id } ?: return
+        updateCustomSlot(slot.copy(used = slot.used + delta))
     }
 
-    // ─────────── HP и Hit Dice (Этап HP) ───────────
-    //
-    // Все мутации ниже идут атомарно через [_hpAndHitDice.update], потому
-    // что HP и Hit Dice — один блоб в [CharacterData]. После update
-    // обязательно вызываем [persistCurrentCharacter].
-
-    /** Установить max HP. currentHp клампится в 0..newMax. */
     fun setMaxHp(value: Int) {
         val clamped = value.coerceIn(0, 9999)
         _hpAndHitDice.update { current ->
@@ -392,59 +388,20 @@ class SpellStorage private constructor(context: Context) {
         persistCurrentCharacter()
     }
 
-    /**
-     * Прибавить дельту к current HP (от кнопок ±1 / ±5).
-     * Клампится в 0..maxHp.
-     */
+    /** Урон сначала расходует временные хиты. Лечение меняет только обычные. */
     fun adjustCurrentHp(delta: Int) {
-        val snap = _hpAndHitDice.value.hp
-        val newVal = (snap.currentHp + delta).coerceIn(0, snap.maxHp)
-        if (newVal == snap.currentHp) return
-        _hpAndHitDice.update { it.copy(hp = it.hp.copy(currentHp = newVal)) }
+        _hpAndHitDice.update { it.copy(hp = it.hp.adjusted(delta)) }
         persistCurrentCharacter()
     }
 
-    /**
-     * Установить temp HP (из модалки). temp HP поглощает урон первым;
-     * если новый temp > старого, заменяем; если меньше — вычитаем разницу
-     * из currentHp. Так работают правила PHB по stacking temporary HP.
-     */
-    fun setTempHp(value: Int) {
-        val clamped = value.coerceIn(0, 9999)
-        val snap = _hpAndHitDice.value.hp
-        val newCurrent = if (clamped >= snap.tempHp) {
-            snap.currentHp
-        } else {
-            (snap.currentHp - (snap.tempHp - clamped)).coerceAtLeast(0)
-        }
-        _hpAndHitDice.update { it.copy(hp = it.hp.copy(
-            tempHp = clamped,
-            currentHp = newCurrent,
-        )) }
+    /** Ручная правка задаёт три значения одновременно, без дополнительного урона. */
+    fun editHp(max: Int, current: Int, temp: Int) {
+        val limit = max.coerceIn(0, 9999)
+        val hp = HpState(limit, current.coerceIn(0, limit), temp.coerceIn(0, 9999))
+        _hpAndHitDice.update { it.copy(hp = hp) }
         persistCurrentCharacter()
     }
 
-    /** Прибавить дельту к temp HP (от кнопок ±). Клампится в 0..9999. */
-    fun adjustTempHp(delta: Int) {
-        val snap = _hpAndHitDice.value.hp
-        val newVal = (snap.tempHp + delta).coerceIn(0, 9999)
-        if (newVal == snap.tempHp) return
-        // Соблюдаем правило PHB: новый temp не может увеличить currentHp.
-        val newCurrent = if (newVal >= snap.tempHp) {
-            snap.currentHp
-        } else {
-            (snap.currentHp - (snap.tempHp - newVal)).coerceAtLeast(0)
-        }
-        _hpAndHitDice.update { it.copy(hp = it.hp.copy(
-            tempHp = newVal,
-            currentHp = newCurrent,
-        )) }
-        persistCurrentCharacter()
-    }
-
-    // ─────────── Hit Dice ───────────
-
-    /** Задать Hit Dice одной транзакцией: total/spent/die/conMod. */
     fun updateHitDice(state: HitDiceState) {
         _hpAndHitDice.update { it.copy(hitDice = state.copy(
             spent = state.spent.coerceIn(0, state.total),

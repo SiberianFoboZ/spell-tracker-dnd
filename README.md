@@ -21,8 +21,8 @@ state of spell slots, pact magic, arcanums, hit points, and Hit Dice on a single
 screen. No accounts, no analytics, no internet — only local data that survives
 app restarts.
 
-Current development version **v2.9.0** brings three tabs, a character
-switcher and a shared rest menu.
+Current development version **v2.10.0** adds compact resource controls,
+a class editor with a draft and quick health adjustments.
 Russian + English UI with an in-app language switcher.
 
 ### ✨ Features at a glance
@@ -50,6 +50,12 @@ Russian + English UI with an in-app language switcher.
   locale config (Android 13+) or `LocaleStorage` SharedPreferences fallback.
 
 ---
+
+## 🆕 What's new in v2.10.0
+
+- Счётчики показывают остаток. Нажатие на шкалу тратит единицу, стрелка возвращает одну.
+- Нажмите на верхнюю карточку ресурсов, чтобы настроить классы. Уровни сохраняются после нажатия «Применить».
+- На вкладке здоровья можно сразу отметить урон или лечение на 1 или 5 хитов. Урон сначала расходует временные хиты. Ручное редактирование задаёт точные значения.
 
 ## 🆕 What's new in v2.9.0
 
@@ -186,7 +192,7 @@ Russian + English UI with an in-app language switcher.
 
 ### 🔮 Spell slots
 - **9 spell levels** for each caster
-- Tap a slot to spend it.
+- Tap a bar to spend one slot. Tap its arrow to restore one. Counts show remaining slots.
 - Use **Rest** to choose a short or long rest.
 
 ### 🟣 Pact magic (separate block)
@@ -307,7 +313,7 @@ cd spell-tracker-dnd
 
 # Build release APK
 ./gradlew assembleRelease
-# → app/build/outputs/apk/release/spell-tracker-v2.9.0.apk
+# → app/build/outputs/apk/release/spell-tracker-v2.10.0.apk
 ```
 
 Windows (PowerShell):
@@ -319,7 +325,7 @@ Windows (PowerShell):
 ### Install on a device
 
 ```bash
-adb install -r app/build/outputs/apk/release/spell-tracker-v2.9.0.apk
+adb install -r app/build/outputs/apk/release/spell-tracker-v2.10.0.apk
 ```
 
 ### Release APK signing (Stage 23)
@@ -366,6 +372,7 @@ automatically.
 
 | Version | What's new | Date |
 |---------|-----------|------|
+| **v2.10.0** | Компактные шкалы ресурсов, возврат ячеек, настройка классов и быстрые кнопки урона и лечения | 2026-12-19 |
 | **v2.9.0** | Три вкладки, выбор персонажа и единое меню отдыха | 2026-12-19 |
 | **v2.8.0** | Отдельный экран HP / Hit Dice (current/max/temp + Hit Dice пул), PHB-формула хилинга `sum(rolls) + CON × count`, Xoroshiro128+ PRNG, карусельный свайп Home ↔ HP ↔ Characters ↔ Home | 2026-09-07 |
 | **v2.7.0** | Корректный расчёт ячеек для монокласса (10 PHB-таблиц), смена 1/3 формулы с ceil на PHB-floor, индикатор режима в HomeScreen, 36 unit-тестов | 2026-07-13 |

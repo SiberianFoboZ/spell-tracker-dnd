@@ -21,6 +21,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -55,6 +58,7 @@ fun HpScreen(viewModel: HpViewModel) {
                 state = state,
                 onEditClick = { showHpEditDialog = true },
                 emptyHint = emptyHint,
+                onAdjust = viewModel::adjustCurrentHp,
             )
         }
         item {
@@ -67,9 +71,7 @@ fun HpScreen(viewModel: HpViewModel) {
             hp = state.hp,
             onDismiss = { showHpEditDialog = false },
             onApply = { newMax, newCurrent, newTemp ->
-                viewModel.setMaxHp(newMax)
-                viewModel.setCurrentHp(newCurrent)
-                viewModel.setTempHp(newTemp)
+                viewModel.editHp(newMax, newCurrent, newTemp)
                 showHpEditDialog = false
             },
         )
@@ -95,6 +97,7 @@ private fun HpHealthSection(
     state: HpState,
     onEditClick: () -> Unit,
     emptyHint: String,
+    onAdjust: (Int) -> Unit,
 ) {
     Column {
         SectionTitle(R.string.hp_section_hp, onEditClick)
@@ -103,6 +106,35 @@ private fun HpHealthSection(
             EmptyHintCard(text = emptyHint, onClick = onEditClick)
         } else {
             HpCard(state = state, onEditClick = onEditClick)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (damage in listOf(true, false)) {
+                    val enabled = if (damage) state.hp.effectiveHp > 0 else state.hp.currentHp < state.hp.maxHp
+                    Column(
+                        Modifier.weight(1f).background(AppColors.CardBg, RoundedCornerShape(12.dp)).padding(top = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(stringResource(if (damage) R.string.hp_damage else R.string.hp_heal),
+                            fontSize = 13.sp, color = AppColors.TextGrey)
+                        Row {
+                            for (amount in listOf(1, 5)) {
+                                val label = stringResource(if (damage) R.string.hp_damage_amount else R.string.hp_heal_amount, amount)
+                                TextButton(
+                                    modifier = Modifier.weight(1f).semantics { contentDescription = label },
+                                    enabled = enabled,
+                                    onClick = { onAdjust(if (damage) -amount else amount) },
+                                ) {
+                                    Text(
+                                        (if (damage) "−" else "+") + amount,
+                                        color = if (!enabled) AppColors.TextGreyDark else if (damage) AppColors.Error else AppColors.Gold,
+                                        fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -129,52 +161,15 @@ private fun HpCard(
             .clickable(onClick = onEditClick)
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Большое current HP — в подложке BgDark.copy(alpha=0.6f)
-            // со скруглением 8.dp, как у `LevelInput` на HomeScreen.
-            // Размер 36.sp — единый ритм с caster level в HomeScreen.
-            Box(
-                modifier = Modifier
-                    .height(48.dp)
-                    .width(96.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(AppColors.BgDark.copy(alpha = 0.6f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = hp.currentHp.toString(),
-                    color = if (hp.currentHp == 0) AppColors.Error else AppColors.Gold,
-                    fontSize = 36.sp,
-                    fontWeight = FontWeight.Black,
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text(
-                    text = stringResource(R.string.hp_max_label),
-                    color = AppColors.TextGrey,
-                    fontSize = 11.sp,
-                )
-                Text(
-                    text = hp.maxHp.toString(),
-                    color = AppColors.TextWhite,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        // Счётчик «current / max» — для быстрого чтения.
         Text(
             text = stringResource(R.string.hp_value_format, hp.currentHp, hp.maxHp),
-            color = AppColors.TextGrey,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
+            color = if (hp.currentHp == 0) AppColors.Error else AppColors.Gold,
+            fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold,
         )
-        // Temp HP — отдельной строкой, если > 0.
+        Spacer(Modifier.height(12.dp))
+        Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(AppColors.SlotUsed)) {
+            Box(Modifier.fillMaxWidth(hp.currentHp.toFloat() / hp.maxHp).height(10.dp).background(AppColors.Gold))
+        }
         if (hp.tempHp > 0) {
             Spacer(Modifier.height(10.dp))
             TempHpRow(tempHp = hp.tempHp)
