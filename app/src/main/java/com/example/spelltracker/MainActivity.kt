@@ -5,6 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
+import android.graphics.Color
 import com.example.spelltracker.ui.nav.AppNavigation
 import com.example.spelltracker.ui.theme.SpellTrackerTheme
 
@@ -41,7 +43,10 @@ class MainActivity : ComponentActivity() {
         if (LocaleStorage.getTag(this) == null) {
             LocaleStorage.setTag(this, LocaleStorage.defaultTag())
         }
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         setContent {
             SpellTrackerTheme {
                 AppNavigation()

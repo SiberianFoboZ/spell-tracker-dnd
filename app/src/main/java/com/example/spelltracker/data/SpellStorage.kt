@@ -629,6 +629,10 @@ class SpellStorage private constructor(context: Context) {
     }
 
     /** Загрузить данные активного персонажа из его blob во все StateFlow'ы. */
+    fun characterLevels(id: Long): Map<String, Int> =
+        if (id == _activeCharacterId.value) _classLevels.value
+        else characterDataFromJson(prefs.getString(charDataKey(id), null)).classLevels
+
     private fun loadActiveCharacterData() {
         val id = _activeCharacterId.value ?: return
         val json = prefs.getString(charDataKey(id), null)

@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -24,12 +22,11 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -38,7 +35,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,10 +42,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -71,35 +65,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.spelltracker.R
+import com.example.spelltracker.data.Classes
+import com.example.spelltracker.nameRes
 import com.example.spelltracker.data.Character
-import com.example.spelltracker.ui.common.swipeableNavigation
 import com.example.spelltracker.ui.theme.AppColors
 
-/**
- * Экран «Персонажи» (Этап 22 — мульти-персонажи).
- *
- * Достигается свайпом влево из [com.example.spelltracker.ui.home.HomeScreen].
- * Содержит:
- *   - список всех персонажей (с подсветкой активного)
- *   - тап по строке → переключение на этого персонажа и возврат назад
- *   - FAB «+» внизу → диалог создания нового персонажа
- *   - иконка активного персонажа (галочка справа)
- *
- * Пустое состояние невозможно — минимум один персонаж создаётся при
- * первой миграции (см. [com.example.spelltracker.data.SpellStorage]).
- *
- * Намеренно НЕ показываем здесь:
- *   - редактирование заклинаний / ячеек — это удел HomeScreen
- *   - удаление / переименование — пока только создание и переключение.
- *     При необходимости добавим long-press → контекстное меню.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CharactersScreen(
+fun CharacterSwitcherSheet(
     viewModel: CharactersViewModel,
-    onBack: () -> Unit,
-    onSwipeLeft: () -> Unit,
-    onSwipeRight: () -> Unit,
+    onDismiss: () -> Unit,
 ) {
     val characters by viewModel.characters.collectAsState()
     val activeId by viewModel.activeCharacterId.collectAsState()
@@ -113,95 +88,46 @@ fun CharactersScreen(
     // Диалог подтверждения удаления (из модалки).
     var deleteTarget by remember { mutableStateOf<Character?>(null) }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.characters_title),
-                        color = AppColors.TextWhite,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.common_back),
-                            tint = AppColors.TextWhite,
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = AppColors.BgPurpleDeep,
-                ),
-            )
-        },
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = AppColors.BgDark,
-        floatingActionButton = {
-            // FAB «+» — создать нового персонажа
-            IconButton(
-                onClick = { showCreateDialog = true },
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(AppColors.Gold),
-            ) {
-                Icon(
-                    Icons.Filled.Add,
-                    contentDescription = stringResource(R.string.characters_create_fab_content_description),
-                    tint = AppColors.BgDark,
-                    modifier = Modifier.size(28.dp),
+        contentColor = AppColors.TextWhite,
+    ) {
+        Text(
+            stringResource(R.string.characters_title),
+            modifier = Modifier.padding(horizontal = 16.dp),
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+        )
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(characters, key = { it.id }) { character ->
+                CharacterRow(
+                    character = character,
+                    levels = remember(character.id) { viewModel.levels(character.id) },
+                    isActive = character.id == activeId,
+                    onClick = {
+                        viewModel.setActive(character.id)
+                        onDismiss()
+                    },
+                    // Long-press → открыть модалку редактирования.
+                    // Текст подтянется из inProgressNames (если есть)
+                    // или из текущего имени персонажа.
+                    onLongPress = { editingCharacter = character },
                 )
             }
-        },
-    ) { padding ->
-        if (characters.isEmpty()) {
-            // На практике не должно случаться (минимум 1 после миграции),
-            // но покажем понятное сообщение, если что-то пошло не так.
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .swipeableNavigation(
-                        onSwipeLeft  = onSwipeLeft,
-                        onSwipeRight = onSwipeRight,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    stringResource(R.string.characters_empty),
-                    color = AppColors.TextGrey,
-                    fontSize = 14.sp,
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .swipeableNavigation(
-                        onSwipeLeft  = onSwipeLeft,
-                        onSwipeRight = onSwipeRight,
-                    ),
-                contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(characters, key = { it.id }) { character ->
-                    CharacterRow(
-                        character = character,
-                        isActive = character.id == activeId,
-                        onClick = {
-                            viewModel.setActive(character.id)
-                            onBack()
-                        },
-                        // Long-press → открыть модалку редактирования.
-                        // Текст подтянется из inProgressNames (если есть)
-                        // или из текущего имени персонажа.
-                        onLongPress = { editingCharacter = character },
-                    )
-                }
-            }
+        }
+        TextButton(
+            onClick = { showCreateDialog = true },
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        ) {
+            Icon(Icons.Filled.Add, null, tint = AppColors.Gold)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.characters_create_fab_content_description), color = AppColors.Gold)
         }
     }
 
@@ -294,6 +220,7 @@ private fun characterDisplayName(raw: String): String =
 @Composable
 private fun CharacterRow(
     character: Character,
+    levels: Map<String, Int>,
     isActive: Boolean,
     onClick: () -> Unit,
     onLongPress: () -> Unit,
@@ -333,16 +260,21 @@ private fun CharacterRow(
         }
         Spacer(Modifier.width(12.dp))
         // Имя (растягивается)
-        Text(
-            text = characterDisplayName(character.name),
-            color = if (isActive) AppColors.Gold else AppColors.TextWhite,
-            fontSize = 16.sp,
-            fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        // Галочка для активного
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = characterDisplayName(character.name),
+                color = if (isActive) AppColors.Gold else AppColors.TextWhite,
+                fontSize = 16.sp,
+                fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            // Галочка для активного
+            val summary = classSummary(levels)
+            if (summary.isNotBlank()) {
+                Text(summary, color = AppColors.TextGrey, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
         if (isActive) {
             Spacer(Modifier.width(8.dp))
             Icon(
@@ -351,6 +283,9 @@ private fun CharacterRow(
                 tint = AppColors.Gold,
                 modifier = Modifier.size(22.dp),
             )
+        }
+        IconButton(onClick = onLongPress) {
+            Icon(Icons.Filled.Edit, stringResource(R.string.characters_edit_sheet_title), tint = AppColors.Gold)
         }
     }
 }
@@ -610,3 +545,11 @@ private fun DeleteCharacterDialog(
         textContentColor = AppColors.TextGrey,
     )
 }
+
+@Composable
+internal fun classSummary(levels: Map<String, Int>): String = buildList {
+    for (info in Classes.ALL) {
+        val level = levels[info.id] ?: 0
+        if (level > 0) add(stringResource(info.nameRes()) + " " + level)
+    }
+}.joinToString(" · ")

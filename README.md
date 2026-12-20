@@ -4,7 +4,7 @@
 
 **Android app for tracking D&D 5e spell slots per PHB rules**
 
-[![Release](https://img.shields.io/badge/release-v2.8.0-7c3aed?style=flat-square&logo=github)](https://github.com/SiberianFoboZ/spell-tracker-dnd/releases/tag/v2.8.0)
+[![Release](https://img.shields.io/github/v/release/SiberianFoboZ/spell-tracker-dnd?style=flat-square&logo=github&color=7c3aed)](https://github.com/SiberianFoboZ/spell-tracker-dnd/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-7.0--16-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org)
@@ -21,9 +21,8 @@ state of spell slots, pact magic, arcanums, hit points, and Hit Dice on a single
 screen. No accounts, no analytics, no internet — only local data that survives
 app restarts.
 
-Current version: **v2.8.0** — separate HP/Hit Dice screen, PHB-faithful
-per-die roll formula, Xoroshiro128+ PRNG, carousel swipe navigation
-between Home ↔ HP ↔ Characters.
+Current development version **v2.9.0** brings three tabs, a character
+switcher and a shared rest menu.
 Russian + English UI with an in-app language switcher.
 
 ### ✨ Features at a glance
@@ -32,8 +31,7 @@ Russian + English UI with an in-app language switcher.
   split into its own row, arcanums (VI–IX) restoring only on long rest.
 - **Custom slots** (added in v2.4.0): generic tracker for Breath, Rage, Lay on
   Hands, Channel Divinity, etc. — pick die type, total, rest cycle.
-- **Hit points & Hit Dice** (v2.8.0): separate HP screen reachable via
-  swipe-left from Home. Tracks current/max HP, temporary HP, and a manual
+- **Hit points & Hit Dice** (v2.8.0): open the Health tab. Tracks current/max HP, temporary HP, and a manual
   Hit Dice pool (d6/d8/d10/d12) — independent of class, works for any
   martial character too. PHB-faithful heal formula:
   `heal = sum(rolls) + CON × count` (each die rolled separately).
@@ -41,9 +39,9 @@ Russian + English UI with an in-app language switcher.
   (`spent = 0`, by design — the user can still switch to PHB-strict
   `ceil(total/2)` in a future build).
   PRNG: Xoroshiro128+ (period 2^128−1) for unbiased dice rolls.
-- **Carousel navigation** (v2.8.0): swipe horizontally between
-  Home ↔ HP ↔ Characters. Settings stays out of the carousel and
-  opens via the gear icon in Home TopAppBar.
+- **Navigation** (v2.9.0) lets you tap or swipe between Resources,
+  Health and Spellbook. Tap the character name to switch characters
+  or the gear to open settings on any tab.
 - **Multi-character** support with per-character state (v2.2.0).
 - **Filterable spellbook** of 487 PHB/UA/spell-book entries with multi-axis
   filter (class, level, school, source, ritual, concentration, components,
@@ -52,6 +50,13 @@ Russian + English UI with an in-app language switcher.
   locale config (Android 13+) or `LocaleStorage` SharedPreferences fallback.
 
 ---
+
+## 🆕 What's new in v2.9.0
+
+- Вкладки «Ресурсы», «Здоровье» и «Книга» переключаются нажатием или свайпом без зацикливания.
+- «Назад» из карточки возвращает к списку заклинаний. Из «Книги» и «Здоровья» можно сразу вернуться к ресурсам.
+- Нажмите имя в верхней панели, чтобы сменить персонажа. Карандаш открывает редактирование персонажа или ресурса.
+- «Отдых» доступен на вкладках ресурсов и здоровья. Короткий отдых можно провести с расходом костей хитов или без него. Длинный отдых требует подтверждения.
 
 ## 🆕 What's new in v2.8.0
 
@@ -152,7 +157,7 @@ Russian + English UI with an in-app language switcher.
 ## 🆕 What's new in v2.5.0
 
 ### 👥 Multi-character support
-- **Swipe left** on the home screen → character list. Switching preserves the **full state** of every character: classes, slots (regular / pact / arcanum), custom slots, prepared spells.
+- **Tap the character name** on any tab to open the character list. Switching preserves the **full state** of every character: classes, slots (regular / pact / arcanum), custom slots, prepared spells.
 - **Long-press** a character row → an edit dialog: name (text persists across reopens) + delete. Auto-focus and keyboard appear the moment the dialog opens.
 - Each character's data is stored as a separate blob in `SharedPreferences`. On first launch, the existing state migrates into "Character 1".
 
@@ -181,13 +186,13 @@ Russian + English UI with an in-app language switcher.
 
 ### 🔮 Spell slots
 - **9 spell levels** for each caster
-- Tap a slot → mark as used
-- Restore with **"Long rest"** / **"Short rest"** buttons at the bottom
+- Tap a slot to spend it.
+- Use **Rest** to choose a short or long rest.
 
 ### 🟣 Pact magic (separate block)
 - For **Warlock** only
 - Restored on **short rest** (per PHB)
-- Distinct colour from regular slots
+- Tracked separately from regular slots
 
 ### 🟡 Arcanums (separate block)
 - **Level VI–IX** spells for Warlock
@@ -211,9 +216,9 @@ ASCII schematic of the home screen for a Wizard 9 + Warlock 5 multiclass:
 
 ```
 ┌─────────────────────────────────────────┐
-│ Spell Tracker                           │
+│ Aria ▾                         Settings │
 ├─────────────────────────────────────────┤
-│ Classes: Bard 1  Cleric 3  Wiz 9  ...   │
+│ Wizard 9 · Warlock 5                    │
 ├─────────────────────────────────────────┤
 │ PACT MAGIC                       Warlock │  ← (if warlockLevel > 0)
 │   V  ▮▮▮▮▮  (2/2)                       │
@@ -227,7 +232,8 @@ ASCII schematic of the home screen for a Wizard 9 + Warlock 5 multiclass:
 │   VI  ▮ (1/1)    VII ▮ (1/1)            │
 │   VIII▮ (1/1)    IX  ▮ (1/1)            │
 ├─────────────────────────────────────────┤
-│ [ Long rest ]   [ Short rest ]          │
+│                 [ Rest ]                │
+│ Resources       Health        Spellbook │
 └─────────────────────────────────────────┘
 ```
 
@@ -301,7 +307,7 @@ cd spell-tracker-dnd
 
 # Build release APK
 ./gradlew assembleRelease
-# → app/build/outputs/apk/release/spell-tracker-v2.8.0.apk
+# → app/build/outputs/apk/release/spell-tracker-v2.9.0.apk
 ```
 
 Windows (PowerShell):
@@ -313,7 +319,7 @@ Windows (PowerShell):
 ### Install on a device
 
 ```bash
-adb install -r app/build/outputs/apk/release/spell-tracker-v2.8.0.apk
+adb install -r app/build/outputs/apk/release/spell-tracker-v2.9.0.apk
 ```
 
 ### Release APK signing (Stage 23)
@@ -360,6 +366,7 @@ automatically.
 
 | Version | What's new | Date |
 |---------|-----------|------|
+| **v2.9.0** | Три вкладки, выбор персонажа и единое меню отдыха | 2026-12-19 |
 | **v2.8.0** | Отдельный экран HP / Hit Dice (current/max/temp + Hit Dice пул), PHB-формула хилинга `sum(rolls) + CON × count`, Xoroshiro128+ PRNG, карусельный свайп Home ↔ HP ↔ Characters ↔ Home | 2026-09-07 |
 | **v2.7.0** | Корректный расчёт ячеек для монокласса (10 PHB-таблиц), смена 1/3 формулы с ceil на PHB-floor, индикатор режима в HomeScreen, 36 unit-тестов | 2026-07-13 |
 | **v2.6.1** | Полный перевод UI на русский + английский + in-app переключатель языка | 2026-07-12 |

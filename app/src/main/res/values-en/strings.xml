@@ -63,7 +63,7 @@
 
     <!-- ─── Home: Custom Slots ─── -->
     <string name="home_section_custom_slots">Custom Slots</string>
-    <string name="home_custom_slots_empty">No custom slots. Expand \"Classes\" above and tap \"+\" at the bottom of the grid.</string>
+    <string name="home_custom_slots_empty">Tap + to add a resource.</string>
     <string name="home_custom_slot_no_title">Untitled</string>
     <string name="home_custom_slot_rest_short">S</string>
     <string name="home_custom_slot_rest_long">L</string>
@@ -77,10 +77,10 @@
     <string name="rest_long_title">Long Rest</string>
     <string name="rest_short_confirm_title">Short Rest?</string>
     <string name="rest_long_confirm_title">Long Rest?</string>
-    <string name="rest_short_confirm_body">Restore Warlock pact magic slots. Other class slots and arcanums remain spent.</string>
-    <string name="rest_long_confirm_body">Restore all spell slots, pact magic, and arcanums. Class levels are preserved.</string>
-    <string name="rest_short_done">Warlock slots restored</string>
-    <string name="rest_long_done">All slots restored</string>
+    <string name="rest_short_confirm_body">Restore Pact Magic slots and short-rest resources.</string>
+    <string name="rest_long_confirm_body">Restore all slots, resources, HP and Hit Dice. Temporary HP will reset to zero.</string>
+    <string name="rest_short_done">Short rest completed</string>
+    <string name="rest_long_done">Long rest completed</string>
     <string name="arcanum_blocked_short_rest">Arcanums restore only after a long rest</string>
 
     <!-- ─── Spells list: top bar + general ─── -->
@@ -341,7 +341,7 @@
     <string name="hp_temp_description">Temporary HP absorbs damage first and doesn\'t stack between sources</string>
     <string name="hp_value_format">%1$d / %2$d</string>
     <string name="hp_temp_value_format">+%1$d</string>
-    <string name="hp_empty_hint">Set your maximum HP — tap the \"Current\" row.</string>
+    <string name="hp_empty_hint">Tap here to set your maximum HP.</string>
 
     <!-- ─── HP edit dialog ─── -->
     <string name="hp_edit_dialog_title">Edit hit points</string>
@@ -392,4 +392,12 @@
     <string name="hit_dice_total_heal_format">Total restored: %1$d HP</string>
     <!-- «Apply» button (replaces old «Spend» — unified style with other dialogs). -->
     <string name="hit_dice_apply">Apply</string>
+    <string name="nav_resources">Resources</string>
+    <string name="nav_health">Health</string>
+    <string name="nav_book">Spellbook</string>
+    <string name="edit_resource">Edit %1$s</string>
+    <string name="rest_title">Rest</string>
+    <string name="rest_confirm">Rest</string>
+    <string name="rest_no_dice">Without dice</string>
+    <string name="rest_with_dice">Spend Hit Dice…</string>
 </resources>

@@ -58,7 +58,7 @@ import com.example.spelltracker.ui.theme.AppColors
  * визуально отделяет Settings от Home (с градиентом) и сигнализирует
  * «вспомогательный экран».
  *
- * Навигация: из Home через шестерёнку в TopAppBar → [Routes.SETTINGS].
+ * Навигация: из любой вкладки через шестерёнку в TopAppBar → [Routes.SETTINGS].
  *
  * @param currentTag текущий BCP-47 тег языка ("ru" / "en"). Если
  *                   значение не распознано, ни один radio не отмечен.
@@ -100,9 +100,6 @@ fun SettingsScreen(
         },
         containerColor = AppColors.BgDark,
     ) { padding ->
-        // Этап HP+: Settings не участвует в карусельном свайпе —
-        // открывается через шестерёнку в Home TopAppBar. Свайп внутри
-        // окна может мешать вертикальному скроллу LazyColumn.
         Box(
             modifier = Modifier
                 .fillMaxSize()

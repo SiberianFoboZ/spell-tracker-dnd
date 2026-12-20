@@ -73,7 +73,7 @@
 
     <!-- ─── Главный экран: пользовательские ячейки ─── -->
     <string name="home_section_custom_slots">Пользовательские ячейки</string>
-    <string name="home_custom_slots_empty">Нет пользовательских ячеек. Разверните «Классы» выше и нажмите «+» внизу сетки.</string>
+    <string name="home_custom_slots_empty">Нажмите «+», чтобы добавить ресурс.</string>
     <string name="home_custom_slot_no_title">Без названия</string>
     <string name="home_custom_slot_rest_short">К</string>
     <string name="home_custom_slot_rest_long">Д</string>
@@ -87,10 +87,10 @@
     <string name="rest_long_title">Длинный отдых</string>
     <string name="rest_short_confirm_title">Короткий отдых?</string>
     <string name="rest_long_confirm_title">Длинный отдых?</string>
-    <string name="rest_short_confirm_body">Восстановить ячейки пакт-магии Колдуна. Ячейки других классов и арканумы останутся потраченными.</string>
-    <string name="rest_long_confirm_body">Восстановить все ячейки заклинаний, пакт-магии и арканумы. Классы сохранятся.</string>
-    <string name="rest_short_done">Ячейки Колдуна восстановлены</string>
-    <string name="rest_long_done">Все ячейки восстановлены</string>
+    <string name="rest_short_confirm_body">Восстановятся ячейки пакт-магии и ресурсы короткого отдыха.</string>
+    <string name="rest_long_confirm_body">Восстановятся все ячейки, ресурсы, хиты и кости хитов. Временные хиты обнулятся.</string>
+    <string name="rest_short_done">Короткий отдых завершён</string>
+    <string name="rest_long_done">Длинный отдых завершён</string>
     <string name="arcanum_blocked_short_rest">Арканумы восстанавливаются только после длинного отдыха</string>
 
     <!-- ─── Список заклинаний: top bar + общие ─── -->
@@ -354,7 +354,7 @@
     <string name="hp_temp_description">Временные хиты поглощают урон первыми и не складываются между собой</string>
     <string name="hp_value_format">%1$d / %2$d</string>
     <string name="hp_temp_value_format">+%1$d</string>
-    <string name="hp_empty_hint">Задайте максимум хитов — нажмите на строку «Текущие».</string>
+    <string name="hp_empty_hint">Нажмите здесь, чтобы задать максимум хитов.</string>
 
     <!-- ─── Диалог редактирования HP ─── -->
     <string name="hp_edit_dialog_title">Изменить хиты</string>
@@ -405,4 +405,12 @@
     <string name="hit_dice_total_heal_format">Итого восстановлено: %1$d HP</string>
     <!-- Кнопка «Применить» (вместо старой «Потратить» — единый стиль с остальными диалогами). -->
     <string name="hit_dice_apply">Применить</string>
+    <string name="nav_resources">Ресурсы</string>
+    <string name="nav_health">Здоровье</string>
+    <string name="nav_book">Книга</string>
+    <string name="edit_resource">Изменить «%1$s»</string>
+    <string name="rest_title">Отдых</string>
+    <string name="rest_confirm">Отдохнуть</string>
+    <string name="rest_no_dice">Без костей</string>
+    <string name="rest_with_dice">Потратить кости хитов…</string>
 </resources>
