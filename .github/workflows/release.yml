@@ -2,7 +2,7 @@
 # Триггер: push тега вида v* (например, v1.0.0) или ручной запуск.
 # Что делает:
 #   1. Поднимает JDK 21 (Gradle 9.3.1 + AGP 9.1.1 требуют именно 21)
-#   2. Ставит Android SDK 36 (compileSdk = 36)
+#   2. Проверяет Android SDK 36.1 и Build Tools 36.0.0
 #   3. Этап 23: декодирует keystore + keystore.properties из Secrets
 #      (если заданы — APK подписывается релизным ключом;
 #       если нет — fallback на debug-keystore, как раньше)
@@ -16,36 +16,50 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Существующий тег для сборки из main, например v2.12.0'
+        type: string
+        required: true
 
 permissions:
   contents: write
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
     steps:
+      - name: Validate release tag
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Expected a version tag such as v2.12.0"
+            exit 1
+          fi
+
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || format('refs/tags/{0}', inputs.release_tag) }}
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
-      # Android SDK 36 (compileSdk в build.gradle.kts) + build-tools + licenses.
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          api-level: 36
-          build-tools-version: '36.0.0'
-          auto-accept-licenses: true
+      - name: Check Android SDK
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-36.1/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36.1" "build-tools;36.0.0"
+          fi
 
       # Кэширование зависимостей Gradle между ранами.
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-read-only: true
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
@@ -97,12 +111,7 @@ jobs:
         run: |
           APK=$(ls app/build/outputs/apk/release/spell-tracker-v*.apk | head -1)
           echo "Проверяю: $APK"
-          # build-tools/36.0.0 доступен благодаря android-actions/setup-android@v3
-          APKSIGNER=$(ls -d $ANDROID_HOME/build-tools/*/apksigner 2>/dev/null | tail -1)
-          if [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
-            echo "::warning::apksigner не найден в ANDROID_HOME/build-tools — пропускаю верификацию"
-            exit 0
-          fi
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           # Один вызов с обоими флагами: --verbose печатает строки
           # "Verified using v1/v2 scheme", --print-certs — DN сертификата.
           # Разделяем grep'ом по строкам, и для grep-ветки ставим || true —
@@ -119,8 +128,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: "Spell Tracker ${{ github.ref_name }}"
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "Spell Tracker ${{ env.RELEASE_TAG }}"
           generate_release_notes: true
           files: app/build/outputs/apk/release/spell-tracker-v*.apk
           fail_on_unmatched_files: true
