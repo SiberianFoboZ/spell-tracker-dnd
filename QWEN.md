@@ -14,7 +14,7 @@ D&D 5e следить за ячейками заклинаний, пакт-ма�
 установки APK работает полностью офлайн).
 
 - **applicationId / namespace**: `com.example.spelltracker`
-- **Текущая версия**: v2.8.0 (`versionCode = 19`)
+- **Текущая версия**: v3.0.0 (`versionCode = 24`)
 - **Min SDK**: 24 (Android 7.0). **Target/Compile SDK**: 36 (Android 16).
 - **Язык UI**: русский. Все строки — в `app/src/main/res/values/strings.xml`,
   плюс хардкод русских строк внутри `*Screen.kt` (см. раздел Conventions).
