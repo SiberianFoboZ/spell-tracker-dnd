@@ -21,8 +21,8 @@ state of spell slots, pact magic, arcanums, hit points, and Hit Dice on a single
 screen. No accounts, no analytics, no internet — only local data that survives
 app restarts.
 
-Current development version **v2.11.0** adds animated resource bars,
-health warnings and highlighted prepared spells.
+Current development version **v2.12.0** brings quick level selection,
+a live result count and removable spellbook filters.
 Russian + English UI with an in-app language switcher.
 
 ### ✨ Features at a glance
@@ -50,6 +50,14 @@ Russian + English UI with an in-app language switcher.
   locale config (Android 13+) or `LocaleStorage` SharedPreferences fallback.
 
 ---
+
+## 🆕 What's new in v2.12.0
+
+- В книге выберите «Все» или «Подготовленные» и уровень от 0 до 9. Повторное нажатие на уровень снимает ограничение. Счётчики обеих вкладок учитывают поиск и фильтры.
+- Откройте фильтры кнопкой справа от поиска. Выберите классы вручную или нажмите «Классы персонажа». Доступные подклассы сгруппированы по выбранным классам, внутри списка есть поиск.
+- Кнопка «Готово» возвращает к черновику. «Показать» применяет его. Закрытие панели отменяет правки. Сброс в категории очищает только её, общий сброс сохраняет поисковый запрос и режим показа.
+- Снимайте условия крестиком на метке. Для компонентов требуются все отмеченные свойства, для спасбросков достаточно одного из выбранных.
+- Выбор подкласса учитывает и его заклинания вне базового списка класса. При снятии класса несовместимые подклассы удаляются из фильтра.
 
 ## 🆕 What's new in v2.11.0
 
@@ -320,7 +328,7 @@ cd spell-tracker-dnd
 
 # Build release APK
 ./gradlew assembleRelease
-# → app/build/outputs/apk/release/spell-tracker-v2.11.0.apk
+# → app/build/outputs/apk/release/spell-tracker-v2.12.0.apk
 ```
 
 Windows (PowerShell):
@@ -332,7 +340,7 @@ Windows (PowerShell):
 ### Install on a device
 
 ```bash
-adb install -r app/build/outputs/apk/release/spell-tracker-v2.11.0.apk
+adb install -r app/build/outputs/apk/release/spell-tracker-v2.12.0.apk
 ```
 
 ### Release APK signing (Stage 23)
@@ -379,6 +387,7 @@ automatically.
 
 | Version | What's new | Date |
 |---------|-----------|------|
+| **v2.12.0** | Быстрые фильтры книги, счётчик совпадений, выбор классов персонажа, поиск подклассов и редактируемый черновик | 2026-12-19 |
 | **v2.11.0** | Цветовые шкалы и анимации, предупреждение о низком здоровье, выделение подготовленных заклинаний и тактильный отклик | 2026-12-19 |
 | **v2.10.0** | Компактные шкалы ресурсов, возврат ячеек, настройка классов и быстрые кнопки урона и лечения | 2026-12-19 |
 | **v2.9.0** | Три вкладки, выбор персонажа и единое меню отдыха | 2026-12-19 |

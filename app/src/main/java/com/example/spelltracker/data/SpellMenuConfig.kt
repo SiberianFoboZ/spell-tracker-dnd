@@ -104,12 +104,7 @@ object SpellMenuConfig {
 
     // ─── Спасброски ───
 
-    /**
-     * В нормализованном JSON `savingThrows` хранится текстом из HTML
-     * («Мудрости», «Ловкости», «Силы» и т.п. — родительный падеж),
-     * поэтому `key` — на русском (родительный падеж). Для UI —
-     * локализованное отображение через `labelRes` (именительный падеж).
-     */
+    // Ключи соответствуют нормализованным значениям Spell.saveKeys().
     data class SavingThrow(val key: String, @field:StringRes val labelRes: Int)
 
     val SAVING_THROWS: List<SavingThrow> = listOf(
@@ -117,8 +112,8 @@ object SpellMenuConfig {
         SavingThrow("Ловкость",     R.string.saving_throw_DEX),
         SavingThrow("Телосложение", R.string.saving_throw_CON),
         SavingThrow("Интеллект",    R.string.saving_throw_INT),
-        SavingThrow("Мудрости",     R.string.saving_throw_WIS),
-        SavingThrow("Харизмы",      R.string.saving_throw_CHA),
+        SavingThrow("Мудрость",     R.string.saving_throw_WIS),
+        SavingThrow("Харизма",      R.string.saving_throw_CHA),
     )
 
     // ─── Tri-state фильтр (Любое/Да/Нет) ───

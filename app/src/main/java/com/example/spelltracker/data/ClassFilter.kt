@@ -9,7 +9,7 @@ package com.example.spelltracker.data
  *   • легко тестировать матчер в unit-тестах без Android-зависимостей.
  *
  * Семантика:
- *   level, search — точное соответствие;
+ *   level — точное соответствие, search — подстрока без учёта регистра;
  *   classIds, sources, schools, savingThrows, subclassNames —
  *       «OR»: заклинание проходит, если хотя бы один из выбранных
  *       элементов найден в CSV-поле спелла;
@@ -23,21 +23,20 @@ object ClassFilter {
     fun matches(spell: Spell, f: SpellFilterState): Boolean {
         if (f.level != null && spell.level != f.level) return false
 
-        if (f.classIds.isNotEmpty() &&
-            f.classIds.none { spell.classes.contains(it) }
-        ) return false
-
-        if (f.subclassNames.isNotEmpty() &&
-            f.subclassNames.none { spell.subclasses.contains(it) }
-        ) return false
+        // A subclass can grant spells outside its parent class list.
+        if (f.subclassNames.isNotEmpty()) {
+            if (spell.subclassPairs().none { (parent, name) ->
+                    parent in f.classIds && name in f.subclassNames
+                }) return false
+        } else if (f.classIds.isNotEmpty() && spell.classes.csv().none { it in f.classIds }) {
+            return false
+        }
 
         if (f.sources.isNotEmpty() && spell.source !in f.sources) return false
 
         if (f.schools.isNotEmpty() && spell.school !in f.schools) return false
 
-        if (f.savingThrows.isNotEmpty() &&
-            f.savingThrows.none { spell.savingThrows.contains(it) }
-        ) return false
+        if (f.savingThrows.isNotEmpty() && spell.saveKeys().none { it in f.savingThrows }) return false
 
         if (!matchesTriState(spell.ritual, f.ritual)) return false
         if (!matchesTriState(spell.concentration, f.concentration)) return false
@@ -92,3 +91,27 @@ data class SpellFilterState(
             ritual != TriState.ANY || concentration != TriState.ANY ||
             requiredComponents.isNotEmpty()
 }
+
+internal fun String.csv() = split(',').map { it.trim() }.filter { it.isNotEmpty() }
+
+internal fun Spell.subclassPairs() = subclassParents.csv().zip(subclasses.csv())
+
+internal fun Spell.saveKeys() = savingThrows.csv().map {
+    // The source contains genitives and one truncated "Телосложения или в".
+    when (it) {
+        "Силы" -> "Сила"
+        "Ловкости" -> "Ловкость"
+        "Телосложения", "Телосложения или в" -> "Телосложение"
+        "Интеллекта" -> "Интеллект"
+        "Мудрости" -> "Мудрость"
+        "Харизмы" -> "Харизма"
+        else -> it
+    }
+}
+
+internal fun SpellFilterState.withClasses(ids: Set<String>, subclasses: Map<String, Set<String>>) =
+    copy(classIds = ids, subclassNames = subclassNames.filterTo(mutableSetOf()) { name ->
+        ids.any { subclasses[it]?.contains(name) == true }
+    })
+
+internal fun SpellFilterState.reset() = SpellFilterState(search = search)
