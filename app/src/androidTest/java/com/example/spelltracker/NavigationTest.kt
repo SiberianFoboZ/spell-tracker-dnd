@@ -5,6 +5,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.espresso.Espresso.pressBack
 import com.example.spelltracker.data.SpellStorage
 import com.example.spelltracker.data.HitDiceState
+import com.example.spelltracker.data.CustomSlot
+import com.example.spelltracker.data.DieType
+import com.example.spelltracker.data.RestType
 import org.junit.Rule
 import org.junit.Test
 
@@ -135,5 +138,80 @@ class NavigationTest {
             text(R.string.rest_short_confirm_title).assertIsDisplayed()
             text(R.string.common_cancel).performClick()
         }
+    }
+
+    private fun withHero(test: (SpellStorage) -> Unit) {
+        val storage = SpellStorage.get(ui.activity)
+        val previous = checkNotNull(storage.activeCharacterId.value)
+        val hero = ui.runOnIdle {
+            storage.addCharacter("Resource Hero").also { storage.setActiveCharacter(it.id) }
+        }
+        try {
+            test(storage)
+        } finally {
+            ui.runOnIdle {
+                storage.setActiveCharacter(previous)
+                storage.deleteCharacter(hero.id)
+            }
+        }
+    }
+
+    private fun action(id: Int, value: Any) =
+        ui.onNodeWithContentDescription(ui.activity.getString(id, value))
+
+    @Test
+    fun levelDraftAndLocalUndo() = withHero { storage ->
+        ui.runOnIdle {
+            storage.applyClassLevels(mapOf("wizard" to 5, "warlock" to 3))
+            storage.useSlot(1)
+            storage.usePactSlot()
+        }
+        icon(R.string.manage_levels).performClick()
+        val wizard = ui.activity.getString(R.string.class_wizard)
+        val input = ui.onNode(hasSetTextAction() and hasContentDescription(wizard))
+        input.performTextClearance()
+        input.performTextReplacement("6")
+        text(R.string.apply_levels).performClick()
+        ui.runOnIdle {
+            check(storage.getClassLevel("wizard") == 6)
+            check(storage.getSlotUsed(1) == 1)
+        }
+        val name = ui.activity.getString(R.string.home_section_spell_slots) + " I"
+        action(R.string.restore_one, name).performClick()
+        ui.runOnIdle {
+            check(storage.getSlotUsed(1) == 0)
+            check(storage.usedPactSlots.value == 1)
+        }
+        action(R.string.spend_one, name).performClick()
+        ui.runOnIdle { check(storage.getSlotUsed(1) == 1) }
+    }
+
+    @Test
+    fun customResourceCanBeRestoredFromEmpty() = withHero { storage ->
+        val name = "Inspiration"
+        ui.runOnIdle {
+            storage.addCustomSlot(CustomSlot(42, name, 1, 0, DieType.STAR, RestType.SHORT))
+        }
+        val spend = action(R.string.spend_one, name)
+        val restore = action(R.string.restore_one, name)
+        restore.assertIsNotEnabled()
+        spend.performClick()
+        spend.assertIsNotEnabled()
+        restore.performClick()
+        spend.assertIsEnabled()
+        ui.runOnIdle { check(storage.customSlots.value.single().used == 0) }
+    }
+
+    @Test
+    fun damageUsesTemporaryHpBeforeCurrentHp() = withHero { storage ->
+        ui.runOnIdle { storage.editHp(20, 18, 3) }
+        text(R.string.nav_health).performClick()
+        action(R.string.hp_damage_amount, 5).performClick()
+        ui.runOnIdle {
+            check(storage.hpAndHitDice.value.hp.currentHp == 16)
+            check(storage.hpAndHitDice.value.hp.tempHp == 0)
+        }
+        action(R.string.hp_heal_amount, 5).performClick()
+        ui.runOnIdle { check(storage.hpAndHitDice.value.hp.currentHp == 20) }
     }
 }

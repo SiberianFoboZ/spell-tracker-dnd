@@ -263,65 +263,16 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    fun setClassLevel(classId: String, level: Int) {
-        storage.setClassLevel(classId, level)
-        storage.applySlotTable()
-        storage.applyWarlockSlots()
-    }
+    fun applyLevels(levels: Map<String, Int>) = storage.applyClassLevels(levels)
 
-    // ─────────── Тап по строке уровня (Этап 18) ───────────
+    fun spendSlot(level: Int) = storage.useSlot(level)
+    fun restoreSlot(level: Int) = storage.restoreSlot(level)
+    fun spendPact() = storage.usePactSlot()
+    fun restorePact() = storage.restorePactSlot()
+    fun setArcanumUsed(level: Int, used: Boolean) = storage.setArcanumUsed(level, used)
+    fun spendCustom(id: Long) = storage.useCustomSlot(id)
+    fun restoreCustom(id: Long) = storage.restoreCustomSlot(id)
 
-    /**
-     * Тап по строке обычной ячейки (любой класс, кроме пакт-магии Колдуна).
-     * «Гасит» первую доступную ячейку слева направо.
-     * Если все ячейки уровня потрачены — no-op (UI блокирует клик
-     * через `clickable(enabled = ...)`).
-     */
-    fun onRegularRowClick(slot: SlotInfo) {
-        if (slot.used >= slot.total) return
-        storage.useSlot(slot.level)
-    }
-
-    /**
-     * Тап по строке пакт-магии Колдуна (секция «МАГИЯ ДОГОВОРА»).
-     * По правилам PHB у Колдуна все ячейки одного уровня, и
-     * восстанавливаются они на **коротком** отдыхе. Семантика та же —
-     * «гасим» первую доступную ячейку слева.
-     */
-    fun onPactRowClick(slot: SlotInfo) {
-        if (slot.used >= slot.total) return
-        storage.usePactSlot()
-    }
-
-    /**
-     * Обработка тапа по строке арканума (Этап 17).
-     * Арканум можно **только потратить** кликом. Восстановление —
-     * исключительно длинный отдых. Если арканум уже потрачен —
-     * no-op (UI блокирует клик).
-     */
-    fun onArcanumClick(arcanum: ArcanumInfo) {
-        if (arcanum.used) return
-        storage.setArcanumUsed(arcanum.level, true)
-    }
-
-    // ─────────── Пользовательские ячейки (Этап 20) ───────────
-
-    /**
-     * Тап по строке пользовательской ячейки — «гасит» одну ячейку
-     * (по аналогии с [onRegularRowClick] и [onPactRowClick]).
-     * Если все ячейки потрачены — no-op (UI блокирует клик).
-     */
-    fun onCustomRowClick(slot: CustomSlot) {
-        if (slot.isAllSpent) return
-        storage.useCustomSlot(slot.id)
-    }
-
-    /**
-     * Добавить новую пользовательскую ячейку. Вызывается из
-     * `AddCustomSlotSheet` (bottom sheet) после заполнения формы.
-     * id генерируется во внешнем коде, чтобы не зависеть от системного
-     * времени внутри VM (тестируемость + предсказуемость).
-     */
     fun addCustomSlot(slot: CustomSlot) {
         storage.addCustomSlot(slot)
     }

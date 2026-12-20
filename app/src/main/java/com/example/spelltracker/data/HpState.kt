@@ -76,6 +76,14 @@ data class HpState(
 ) {
     /** Эффективные HP с учётом temp (temp поглощает урон первым). */
     val effectiveHp: Int get() = currentHp + tempHp
+
+    fun adjusted(delta: Int): HpState {
+        val absorbed = if (delta < 0) minOf(tempHp.toLong(), -delta.toLong()).toInt() else 0
+        return copy(
+            currentHp = (currentHp.toLong() + delta + absorbed).coerceIn(0L, maxHp.toLong()).toInt(),
+            tempHp = tempHp - absorbed,
+        )
+    }
 }
 
 /**

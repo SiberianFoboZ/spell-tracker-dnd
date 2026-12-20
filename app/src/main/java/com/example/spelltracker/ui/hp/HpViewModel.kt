@@ -114,13 +114,8 @@ class HpViewModel(application: Application) : AndroidViewModel(application) {
 
     // ─────────── Мутации HP (делегаты в storage) ───────────
 
-    fun setMaxHp(value: Int) = storage.setMaxHp(value)
-    fun setCurrentHp(value: Int) = storage.setCurrentHp(value)
+    fun editHp(max: Int, current: Int, temp: Int) = storage.editHp(max, current, temp)
     fun adjustCurrentHp(delta: Int) = storage.adjustCurrentHp(delta)
-    fun setTempHp(value: Int) = storage.setTempHp(value)
-    fun adjustTempHp(delta: Int) = storage.adjustTempHp(delta)
-
-    // ─────────── Мутации Hit Dice ───────────
 
     fun updateHitDice(state: com.example.spelltracker.data.HitDiceState) =
         storage.updateHitDice(state)
