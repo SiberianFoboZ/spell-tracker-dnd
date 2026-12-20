@@ -214,4 +214,34 @@ class NavigationTest {
         action(R.string.hp_heal_amount, 5).performClick()
         ui.runOnIdle { check(storage.hpAndHitDice.value.hp.currentHp == 20) }
     }
+
+    @Test
+    fun preparedSpellAndClearSearch() = withHero { storage ->
+        text(R.string.nav_book).performClick()
+        ui.waitUntil(15000) { ui.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        ui.onNode(hasSetTextAction()).performTextInput("кислот")
+        val name = "Брызги кислоты"
+        action(R.string.prepare_spell, name).performClick()
+        action(R.string.unprepare_spell, name).assertIsOn()
+        icon(R.string.clear_search).performClick()
+        icon(R.string.clear_search).assertDoesNotExist()
+        icon(R.string.spells_prepared_action_only_prepared).performClick()
+        ui.onNodeWithText(name).assertIsDisplayed()
+        action(R.string.unprepare_spell, name).performClick()
+        ui.runOnIdle { check(storage.prepared.value.isEmpty()) }
+    }
+
+    @Test
+    fun lowHealthWarningTracksActualHp() = withHero { storage ->
+        ui.runOnIdle { storage.editHp(20, 6, 0) }
+        text(R.string.nav_health).performClick()
+        text(R.string.low_hp).assertDoesNotExist()
+        action(R.string.hp_damage_amount, 1).performClick()
+        text(R.string.low_hp).assertIsDisplayed()
+        action(R.string.hp_damage_amount, 5).performClick()
+        text(R.string.no_hp).assertIsDisplayed()
+        action(R.string.hp_damage_amount, 1).assertIsNotEnabled()
+        action(R.string.hp_heal_amount, 1).performClick()
+        text(R.string.low_hp).assertIsDisplayed()
+    }
 }

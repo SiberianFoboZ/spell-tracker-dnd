@@ -337,8 +337,8 @@
     <string name="hp_section_hit_dice">Hit Dice</string>
     <string name="hp_current_label">Current</string>
     <string name="hp_max_label">Maximum</string>
-    <string name="hp_temp_label">Temporary</string>
-    <string name="hp_temp_description">Temporary HP absorbs damage first and doesn\'t stack between sources</string>
+    <string name="hp_temp_label">Temporary HP</string>
+    <string name="hp_temp_description">Absorb damage first</string>
     <string name="hp_value_format">%1$d / %2$d</string>
     <string name="hp_temp_value_format">+%1$d</string>
     <string name="hp_empty_hint">Tap here to set your maximum HP.</string>
@@ -407,9 +407,15 @@
     <string name="spend_one">Spend · %1$s</string>
     <string name="restore_one">Restore · %1$s</string>
     <string name="available_count">%1$d of %2$d left</string>
-    <string name="resource_help">Tap a bar to spend one. Tap the arrow to restore one.</string>
+    <string name="resource_help">Tap a bar to spend one. The arrow restores one.</string>
     <string name="hp_damage">Damage</string>
     <string name="hp_heal">Healing</string>
     <string name="hp_damage_amount">Take %1$d damage</string>
     <string name="hp_heal_amount">Heal %1$d HP</string>
+    <string name="clear_search">Clear search</string>
+    <string name="prepare_spell">Prepare · %1$s</string>
+    <string name="unprepare_spell">Unprepare · %1$s</string>
+    <string name="prepared_label">Prepared · %1$d</string>
+    <string name="low_hp">Low HP</string>
+    <string name="no_hp">Zero HP</string>
 </resources>

@@ -11,39 +11,35 @@ import androidx.compose.ui.graphics.Color
  */
 object AppColors {
     // Фоны
-    val BgDark        = Color(0xFF160828)
+    val BgDark        = Color(0xFF130F20)
     val BgMid         = Color(0xFF5A2A8A)
-    val BgPurpleDeep  = Color(0xFF3A1A5C)
+    val BgPurpleDeep  = Color(0xFF241935)
     val PurpleDeep    = BgPurpleDeep  // алиас для использования вне background
-    val CardBg        = Color(0xFF2A1545)
-    val CardBgLighter = Color(0xFF3A2060)
+    val CardBg        = Color(0xFF251E37)
+    val CardBgLighter = Color(0xFF352648)
 
     // Акценты
     val Purple        = Color(0xFF7B2FB4)
-    val PurpleLight   = Color(0xFFAA64DC)
-    val Gold          = Color(0xFFF4C430)
+    val PurpleLight   = Color(0xFFCCAAFF)
+    val Gold          = Color(0xFFFFD16F)
     val GoldDeep      = Color(0xFFB8901A)
     val Cream         = Color(0xFFF4E4C1)
 
     // Текст
-    val TextWhite     = Color(0xFFF2EAFB)
-    val TextGrey      = Color(0xFFB7A8C8)
-    val TextGreyDark  = Color(0xFF7E6E92)
+    val TextWhite     = Color(0xFFF8F3FF)
+    val TextGrey      = Color(0xFFC4B9D6)
+    val TextGreyDark  = Color(0xFFA094B6)
 
     // Состояния
-    val Error         = Color(0xFFE05A7A)
-    val Outline       = Color(0xFF5A3E80)
+    val Error         = Color(0xFFFF8A9B)
+    val Outline       = Color(0xFF524368)
 
     // Ячейки заклинаний: потраченные блоки (Этап 15)
-    val SlotUsed      = Color(0xFF4A3868)   // фон серого блока (тёмно-фиолетовый)
-    val SlotUsedEdge  = Color(0xFF3A2858)   // рамка серого блока
+    val SlotUsed      = Color(0xFF453854)   // фон серого блока (тёмно-фиолетовый)
+    val SlotUsedEdge  = Color(0xFF62516F)   // рамка серого блока
 
-    /**
-     * Радиальный градиент для фона экрана HomeScreen.
-     * Тёмный центр → более светлый край с уклоном в фиолетовый.
-     */
-    val ScreenGradient: Brush = Brush.radialGradient(
-        colors = listOf(BgMid, BgDark, BgPurpleDeep),
-        radius = 1400f,
-    )
+    val Mint = Color(0xFF7DE1BE)
+    val Sky = Color(0xFF83D4FF)
+    val ScreenGradient: Brush = Brush.verticalGradient(listOf(BgPurpleDeep, BgDark))
+    val Banner = Brush.horizontalGradient(listOf(Color(0xFF493066), Color(0xFF302344)))
 }
