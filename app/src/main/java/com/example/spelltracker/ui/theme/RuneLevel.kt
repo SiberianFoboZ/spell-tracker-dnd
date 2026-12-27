@@ -15,21 +15,22 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 internal fun RuneLevel(level: Int) {
+    val palette = AppColors
     Box(Modifier.size(50.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             val radius = size.minDimension / 2
             val fine = Stroke(.8.dp.toPx())
-            drawCircle(AppColors.Gold.copy(alpha = .5f), radius * .83f, style = fine)
+            drawCircle(palette.accent.copy(alpha = .5f), radius * .83f, style = fine)
             repeat(8) { i ->
                 rotate(i * 45f) {
                     drawCircle(
-                        AppColors.Gold, if (i % 2 == 0) 1.5.dp.toPx() else 1.dp.toPx(),
+                        palette.accent, if (i % 2 == 0) 1.5.dp.toPx() else 1.dp.toPx(),
                         center.copy(y = radius * .08f),
                     )
                 }
             }
-            drawCircle(AppColors.BgDark.copy(alpha = .52f), radius * .72f)
+            drawCircle(palette.bottom.copy(alpha = .52f), radius * .72f)
         }
-        Text(level.toString(), color = AppColors.Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(level.toString(), color = palette.accent, fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
 }

@@ -2,6 +2,10 @@ package com.example.spelltracker
 
 import android.content.Context
 import android.os.Bundle
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.spelltracker.ui.theme.ThemeViewModel
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -47,9 +51,12 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
+        val themes by viewModels<ThemeViewModel>()
         setContent {
-            SpellTrackerTheme {
-                AppNavigation()
+            val library by themes.library.collectAsStateWithLifecycle()
+            val hero by themes.heroId.collectAsStateWithLifecycle()
+            SpellTrackerTheme(library.active(hero)) {
+                AppNavigation(themes)
             }
         }
     }

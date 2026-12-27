@@ -91,8 +91,8 @@ fun CharacterSwitcherSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = AppColors.BgDark,
-        contentColor = AppColors.TextWhite,
+        containerColor = AppColors.bottom,
+        contentColor = AppColors.text,
     ) {
         Text(
             stringResource(R.string.characters_title),
@@ -125,9 +125,9 @@ fun CharacterSwitcherSheet(
             onClick = { showCreateDialog = true },
             modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
         ) {
-            Icon(Icons.Filled.Add, null, tint = AppColors.Gold)
+            Icon(Icons.Filled.Add, null, tint = AppColors.accent)
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.characters_create_fab_content_description), color = AppColors.Gold)
+            Text(stringResource(R.string.characters_create_fab_content_description), color = AppColors.accent)
         }
     }
 
@@ -225,12 +225,12 @@ private fun CharacterRow(
     onClick: () -> Unit,
     onLongPress: () -> Unit,
 ) {
-    val borderColor = if (isActive) AppColors.Gold else AppColors.Outline
+    val borderColor = if (isActive) AppColors.accent else AppColors.outline
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(AppColors.CardBg)
+            .background(AppColors.card)
             .border(
                 width = if (isActive) 1.5.dp else 1.dp,
                 color = borderColor,
@@ -248,13 +248,13 @@ private fun CharacterRow(
             modifier = Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(AppColors.PurpleDeep),
+                .background(AppColors.top),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 Icons.Filled.Person,
                 contentDescription = null,
-                tint = AppColors.Gold,
+                tint = AppColors.accent,
                 modifier = Modifier.size(22.dp),
             )
         }
@@ -263,7 +263,7 @@ private fun CharacterRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = characterDisplayName(character.name),
-                color = if (isActive) AppColors.Gold else AppColors.TextWhite,
+                color = if (isActive) AppColors.accent else AppColors.text,
                 fontSize = 16.sp,
                 fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,
@@ -272,7 +272,7 @@ private fun CharacterRow(
             // Галочка для активного
             val summary = classSummary(levels)
             if (summary.isNotBlank()) {
-                Text(summary, color = AppColors.TextGrey, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(summary, color = AppColors.secondaryText, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         if (isActive) {
@@ -280,12 +280,12 @@ private fun CharacterRow(
             Icon(
                 Icons.Filled.Check,
                 contentDescription = stringResource(R.string.characters_active_content_description),
-                tint = AppColors.Gold,
+                tint = AppColors.accent,
                 modifier = Modifier.size(22.dp),
             )
         }
         IconButton(onClick = onLongPress) {
-            Icon(Icons.Filled.Edit, stringResource(R.string.characters_edit_sheet_title), tint = AppColors.Gold)
+            Icon(Icons.Filled.Edit, stringResource(R.string.characters_edit_sheet_title), tint = AppColors.accent)
         }
     }
 }
@@ -304,7 +304,7 @@ private fun CreateCharacterDialog(
         title = {
             Text(
                 stringResource(R.string.characters_create_dialog_title),
-                color = AppColors.TextWhite,
+                color = AppColors.text,
                 fontWeight = FontWeight.SemiBold,
             )
         },
@@ -312,14 +312,14 @@ private fun CreateCharacterDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                placeholder = { Text(stringResource(R.string.characters_name_field_placeholder), color = AppColors.TextGreyDark) },
+                placeholder = { Text(stringResource(R.string.characters_name_field_placeholder), color = AppColors.muted) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = AppColors.TextWhite,
-                    unfocusedTextColor = AppColors.TextWhite,
-                    focusedBorderColor = AppColors.PurpleLight,
-                    unfocusedBorderColor = AppColors.Outline,
-                    cursorColor = AppColors.Gold,
+                    focusedTextColor = AppColors.text,
+                    unfocusedTextColor = AppColors.text,
+                    focusedBorderColor = AppColors.highlight,
+                    unfocusedBorderColor = AppColors.outline,
+                    cursorColor = AppColors.accent,
                 ),
             )
         },
@@ -328,21 +328,21 @@ private fun CreateCharacterDialog(
                 onClick = { onConfirm(name) },
                 enabled = name.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.Gold,
-                    contentColor = AppColors.BgDark,
-                    disabledContainerColor = AppColors.CardBg,
-                    disabledContentColor = AppColors.TextGreyDark,
+                    containerColor = AppColors.accent,
+                    contentColor = AppColors.bottom,
+                    disabledContainerColor = AppColors.card,
+                    disabledContentColor = AppColors.muted,
                 ),
             ) { Text(stringResource(R.string.common_create), fontWeight = FontWeight.Bold) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.common_cancel), color = AppColors.TextGrey)
+                Text(stringResource(R.string.common_cancel), color = AppColors.secondaryText)
             }
         },
-        containerColor = AppColors.CardBg,
-        titleContentColor = AppColors.TextWhite,
-        textContentColor = AppColors.TextGrey,
+        containerColor = AppColors.card,
+        titleContentColor = AppColors.text,
+        textContentColor = AppColors.secondaryText,
     )
 }
 
@@ -382,8 +382,8 @@ private fun EditCharacterSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-        containerColor = AppColors.BgDark,
-        contentColor = AppColors.TextWhite,
+        containerColor = AppColors.bottom,
+        contentColor = AppColors.text,
         dragHandle = { BottomSheetDefaults.DragHandle() },
         scrimColor = Color.Black.copy(alpha = 0.55f),
     ) {
@@ -402,7 +402,7 @@ private fun EditCharacterSheet(
             ) {
                 Text(
                     stringResource(R.string.characters_edit_sheet_title),
-                    color = AppColors.TextWhite,
+                    color = AppColors.text,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
@@ -411,7 +411,7 @@ private fun EditCharacterSheet(
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = stringResource(R.string.common_close),
-                        tint = AppColors.TextWhite,
+                        tint = AppColors.text,
                     )
                 }
             }
@@ -422,17 +422,17 @@ private fun EditCharacterSheet(
                 value = initialName,
                 onValueChange = onNameChange,
                 label = { Text(stringResource(R.string.characters_name_label)) },
-                placeholder = { Text(stringResource(R.string.characters_name_field_placeholder), color = AppColors.TextGreyDark) },
+                placeholder = { Text(stringResource(R.string.characters_name_field_placeholder), color = AppColors.muted) },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = AppColors.TextWhite,
-                    unfocusedTextColor = AppColors.TextWhite,
-                    focusedBorderColor = AppColors.PurpleLight,
-                    unfocusedBorderColor = AppColors.Outline,
-                    cursorColor = AppColors.Gold,
+                    focusedTextColor = AppColors.text,
+                    unfocusedTextColor = AppColors.text,
+                    focusedBorderColor = AppColors.highlight,
+                    unfocusedBorderColor = AppColors.outline,
+                    cursorColor = AppColors.accent,
                 ),
             )
             // Сразу при открытии: фокус на поле + всплыть клавиатуру.
@@ -452,10 +452,10 @@ private fun EditCharacterSheet(
                     .height(48.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.Gold,
-                    contentColor = AppColors.BgDark,
-                    disabledContainerColor = AppColors.CardBg,
-                    disabledContentColor = AppColors.TextGreyDark,
+                    containerColor = AppColors.accent,
+                    contentColor = AppColors.bottom,
+                    disabledContainerColor = AppColors.card,
+                    disabledContentColor = AppColors.muted,
                 ),
             ) {
                 Text(
@@ -476,9 +476,9 @@ private fun EditCharacterSheet(
                     .height(48.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = if (canDelete) AppColors.Error else AppColors.TextGreyDark,
+                    contentColor = if (canDelete) AppColors.error else AppColors.muted,
                 ),
-                border = BorderStroke(1.dp, if (canDelete) AppColors.Error else AppColors.Outline),
+                border = BorderStroke(1.dp, if (canDelete) AppColors.error else AppColors.outline),
             ) {
                 Icon(
                     Icons.Filled.Delete,
@@ -516,33 +516,33 @@ private fun DeleteCharacterDialog(
         title = {
             Text(
                 stringResource(R.string.characters_delete_dialog_title),
-                color = AppColors.TextWhite,
+                color = AppColors.text,
                 fontWeight = FontWeight.SemiBold,
             )
         },
         text = {
             Text(
                 stringResource(R.string.characters_delete_dialog_body, characterDisplayName(characterName)),
-                color = AppColors.TextGrey,
+                color = AppColors.secondaryText,
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text(
                     stringResource(R.string.characters_delete_confirm),
-                    color = AppColors.Error,
+                    color = AppColors.error,
                     fontWeight = FontWeight.Bold,
                 )
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.common_cancel), color = AppColors.TextGrey)
+                Text(stringResource(R.string.common_cancel), color = AppColors.secondaryText)
             }
         },
-        containerColor = AppColors.CardBg,
-        titleContentColor = AppColors.TextWhite,
-        textContentColor = AppColors.TextGrey,
+        containerColor = AppColors.card,
+        titleContentColor = AppColors.text,
+        textContentColor = AppColors.secondaryText,
     )
 }
 

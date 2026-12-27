@@ -7,7 +7,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-import com.example.spelltracker.ui.theme.AppColors
 
 /**
  * Минимальный HTML→[AnnotatedString] рендер для описания заклинания.
@@ -17,7 +16,7 @@ import com.example.spelltracker.ui.theme.AppColors
  * Поддерживаемые теги:
  *   • `<p>` / `</p>` / `<br/>` — параграфы и переносы строк
  *   • `<strong>` / `<em>` — bold / italic
- *   • `<span class="saving_throw">` — золотой (брендовый) цвет
+ *   • `<span class="saving_throw">` — акцент темы
  *   • `<a>`, `<detail-tooltip>`, `<dice-roller>`, `<ul>`, `<li>` —
  *     контент читается как plain text; ссылки НЕ открываются
  *     (для UX используем [androidx.compose.foundation.text.ClickableText]
@@ -28,9 +27,9 @@ import com.example.spelltracker.ui.theme.AppColors
  *
  * НЕ поддерживаем намеренно: вложенные таблицы, изображения, JS, формы.
  */
-fun parseSpellHtml(html: String): AnnotatedString {
+fun parseSpellHtml(html: String, accent: Color): AnnotatedString {
     if (html.isBlank()) return AnnotatedString("")
-    val builder = Builder()
+    val builder = Builder(accent)
     builder.run(html)
     return builder.build()
 }
@@ -39,7 +38,7 @@ fun parseSpellHtml(html: String): AnnotatedString {
 
 private data class Format(val bold: Boolean = false, val italic: Boolean = false, val save: Boolean = false)
 
-private class Builder {
+private class Builder(private val accent: Color) {
     private val sb = androidx.compose.ui.text.AnnotatedString.Builder()
     private val stack = ArrayDeque<Format>().apply { addLast(Format()) }
 
@@ -125,7 +124,7 @@ private class Builder {
         val style = SpanStyle(
             fontWeight = if (f.bold) FontWeight.Bold else null,
             fontStyle = if (f.italic) FontStyle.Italic else null,
-            color = if (f.save) AppColors.Gold else Color.Unspecified,
+            color = if (f.save) accent else Color.Unspecified,
         )
         sb.withStyle(style) { append(c) }
     }

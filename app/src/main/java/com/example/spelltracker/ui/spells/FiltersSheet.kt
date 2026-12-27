@@ -50,9 +50,9 @@ internal fun FiltersSheet(
         onDismissRequest = cancel,
         sheetState = sheet,
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
-        containerColor = AppColors.BgDark,
-        contentColor = AppColors.TextWhite,
-        dragHandle = { BottomSheetDefaults.DragHandle(color = AppColors.TextGreyDark) },
+        containerColor = AppColors.bottom,
+        contentColor = AppColors.text,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = AppColors.muted) },
     ) {
         val focus = LocalFocusManager.current
         val view = LocalView.current
@@ -77,7 +77,7 @@ internal fun FiltersSheet(
                     edit(page?.let { draft.clear(it, state) } ?: draft.reset())
                     view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 }) {
-                    Text(stringResource(R.string.book_reset), color = AppColors.Gold)
+                    Text(stringResource(R.string.book_reset), color = AppColors.accent)
                 }
                 IconButton(onClick = cancel) {
                     Icon(Icons.Filled.Close, stringResource(R.string.common_close))
@@ -97,7 +97,7 @@ internal fun FiltersSheet(
                     Picker(section, state, draft, edit)
                 }
             }
-            HorizontalDivider(color = AppColors.Outline)
+            HorizontalDivider(color = AppColors.outline)
             val count = state.previewCount
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 10.dp),
@@ -107,7 +107,7 @@ internal fun FiltersSheet(
                     Text(
                         if (count == 0) stringResource(R.string.book_try_other) else stringResource(R.string.book_matches, count),
                         Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                        style = MaterialTheme.typography.bodyMedium, color = if (count == 0) AppColors.Error else AppColors.TextGrey,
+                        style = MaterialTheme.typography.bodyMedium, color = if (count == 0) AppColors.error else AppColors.secondaryText,
                     )
                     Spacer(Modifier.width(8.dp))
                 }
@@ -117,7 +117,7 @@ internal fun FiltersSheet(
                         if (page == null) apply() else goBack()
                     },
                     modifier = (if (page == null && count > 0) Modifier.fillMaxWidth() else Modifier).heightIn(min = 48.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.Gold, contentColor = AppColors.BgDark),
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.accent, contentColor = AppColors.bottom),
                 ) {
                     Text(if (page == null) stringResource(R.string.book_show, count) else stringResource(R.string.book_done),
                         fontWeight = FontWeight.Bold)
@@ -137,7 +137,7 @@ private fun Overview(
     var expanded by rememberSaveable { mutableStateOf<Category?>(null) }
     val shape = RoundedCornerShape(16.dp)
     Column(Modifier.verticalScroll(scroll).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.clip(shape).background(AppColors.CardBg)) {
+        Column(Modifier.clip(shape).background(AppColors.card)) {
             CategoryRow(Category.Classes, tags) { open(Category.Classes) }
             if (draft.classIds.any { it in state.subclasses }) {
                 CategoryRow(Category.Subclasses, tags) { open(Category.Subclasses) }
@@ -150,8 +150,8 @@ private fun Overview(
         TriRow(stringResource(R.string.spells_filter_section_ritual), draft.ritual, R.string.book_any_m) {
             edit(draft.copy(ritual = it))
         }
-        Text(stringResource(R.string.book_extra), style = MaterialTheme.typography.titleMedium, color = AppColors.Cream)
-        Column(Modifier.clip(shape).background(AppColors.CardBg)) {
+        Text(stringResource(R.string.book_extra), style = MaterialTheme.typography.titleMedium, color = AppColors.cream)
+        Column(Modifier.clip(shape).background(AppColors.card)) {
             for (category in listOf(Category.Components, Category.Saves)) {
                 if (category == Category.Saves && state.saves.isEmpty()) continue
                 val showing = expanded == category
@@ -167,7 +167,7 @@ private fun Overview(
                     Column(Modifier.bringIntoViewRequester(requester)) {
                         if (category == Category.Components) {
                             Text(stringResource(R.string.book_need_all), Modifier.padding(horizontal = 14.dp),
-                                color = AppColors.TextGrey, style = MaterialTheme.typography.bodySmall)
+                                color = AppColors.secondaryText, style = MaterialTheme.typography.bodySmall)
                             for (flag in ComponentFlag.entries) {
                                 Option(componentName(flag), flag in draft.requiredComponents) {
                                     edit(draft.copy(requiredComponents = draft.requiredComponents.toggle(flag)))
@@ -214,26 +214,26 @@ private fun CategoryRow(category: Category, tags: List<Tag>, expanded: Boolean? 
             Category.Saves -> Icons.Filled.Shield
             Category.Sources -> Icons.Filled.AutoStories
         }
-        Icon(icon, null, Modifier.size(19.dp), tint = AppColors.PurpleLight)
+        Icon(icon, null, Modifier.size(19.dp), tint = AppColors.highlight)
         Spacer(Modifier.width(10.dp))
         Text(stringResource(category.title), Modifier.weight(1.35f), style = MaterialTheme.typography.bodyMedium)
         Text(summary, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
             textAlign = androidx.compose.ui.text.style.TextAlign.End, style = MaterialTheme.typography.bodySmall,
-            color = if (choices.isEmpty()) AppColors.TextGrey else AppColors.Gold)
+            color = if (choices.isEmpty()) AppColors.secondaryText else AppColors.accent)
         Icon(when (expanded) {
             null -> Icons.AutoMirrored.Filled.KeyboardArrowRight
             true -> Icons.Filled.KeyboardArrowUp
             false -> Icons.Filled.KeyboardArrowDown
-        }, null, tint = AppColors.TextGrey)
+        }, null, tint = AppColors.secondaryText)
     }
 }
 
 @Composable
 private fun TriRow(title: String, value: TriState, anyLabel: Int, select: (TriState) -> Unit) {
     Column {
-        Text(title, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextWhite)
+        Text(title, style = MaterialTheme.typography.bodyMedium, color = AppColors.text)
         Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth().background(AppColors.CardBg, RoundedCornerShape(14.dp)).padding(3.dp)) {
+        Row(Modifier.fillMaxWidth().background(AppColors.card, RoundedCornerShape(14.dp)).padding(3.dp)) {
             for (choice in listOf(TriState.ANY, TriState.YES, TriState.NO)) {
                 val (text, description) = when (choice) {
                     TriState.ANY -> anyLabel to R.string.book_any
@@ -269,17 +269,17 @@ private fun Picker(
             val ids = state.characterClasses
             val names = buildList { for (id in ids) add(className(id)) }.joinToString(", ")
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(shape).background(AppColors.CardBgLighter)
+                Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(shape).background(AppColors.raised)
                     .clickable(enabled = ids.isNotEmpty()) { edit(draft.withClasses(ids, state.subclasses)) }
                     .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.Person, null, tint = if (ids.isEmpty()) AppColors.TextGrey else AppColors.Gold)
+                Icon(Icons.Filled.Person, null, tint = if (ids.isEmpty()) AppColors.secondaryText else AppColors.accent)
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text(stringResource(R.string.book_my_classes), color = if (ids.isEmpty()) AppColors.TextGrey else AppColors.Gold, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.book_my_classes), color = if (ids.isEmpty()) AppColors.secondaryText else AppColors.accent, fontWeight = FontWeight.Bold)
                     Text(names.ifBlank { stringResource(R.string.book_no_classes) },
-                        style = MaterialTheme.typography.bodySmall, color = AppColors.TextGrey)
+                        style = MaterialTheme.typography.bodySmall, color = AppColors.secondaryText)
                 }
             }
         }
@@ -307,7 +307,7 @@ private fun Picker(
                         if (names.isEmpty()) continue
                         any = true
                         item {
-                            Text(className(id), Modifier.padding(vertical = 8.dp), color = AppColors.Gold,
+                            Text(className(id), Modifier.padding(vertical = 8.dp), color = AppColors.accent,
                                 style = MaterialTheme.typography.titleMedium)
                         }
                         items(names) { name ->
@@ -316,7 +316,7 @@ private fun Picker(
                             }
                         }
                     }
-                    if (!any) item { Text(stringResource(R.string.book_try_other), color = AppColors.TextGrey) }
+                    if (!any) item { Text(stringResource(R.string.book_try_other), color = AppColors.secondaryText) }
                 }
                 else -> Unit
             }
@@ -329,7 +329,7 @@ private fun Option(
     name: String, checked: Boolean, detail: String? = null, compact: Boolean = false, toggle: () -> Unit,
 ) {
     val view = LocalView.current
-    val bg by animateColorAsState(if (checked) AppColors.Gold.copy(alpha = .09f) else androidx.compose.ui.graphics.Color.Transparent,
+    val bg by animateColorAsState(if (checked) AppColors.accent.copy(alpha = .09f) else androidx.compose.ui.graphics.Color.Transparent,
         tween(140), label = "checkedOption")
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(bg)
@@ -340,11 +340,11 @@ private fun Option(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked, null, colors = CheckboxDefaults.colors(
-            checkedColor = AppColors.Gold, uncheckedColor = AppColors.TextGreyDark, checkmarkColor = AppColors.BgDark,
+            checkedColor = AppColors.accent, uncheckedColor = AppColors.muted, checkmarkColor = AppColors.bottom,
         ))
         Spacer(Modifier.width(if (compact) 6.dp else 12.dp))
         Text(name, Modifier.weight(1f), style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
-            color = if (checked) AppColors.Gold else AppColors.TextWhite)
-        if (detail != null) Text(detail, Modifier.padding(start = 6.dp), color = AppColors.TextGrey, style = MaterialTheme.typography.labelMedium)
+            color = if (checked) AppColors.accent else AppColors.text)
+        if (detail != null) Text(detail, Modifier.padding(start = 6.dp), color = AppColors.secondaryText, style = MaterialTheme.typography.labelMedium)
     }
 }

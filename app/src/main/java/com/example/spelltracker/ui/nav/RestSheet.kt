@@ -36,8 +36,8 @@ internal fun RestSheet(home: HomeViewModel, hp: HpViewModel, dismiss: () -> Unit
     when (step) {
         RestStep.Choose -> ModalBottomSheet(
             onDismissRequest = dismiss,
-            containerColor = AppColors.BgDark,
-            contentColor = AppColors.TextWhite,
+            containerColor = AppColors.bottom,
+            contentColor = AppColors.text,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
@@ -49,7 +49,7 @@ internal fun RestSheet(home: HomeViewModel, hp: HpViewModel, dismiss: () -> Unit
                         }.padding(vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(if (short) Icons.Filled.LocalCafe else Icons.Filled.Bed, null, tint = AppColors.Gold)
+                        Icon(if (short) Icons.Filled.LocalCafe else Icons.Filled.Bed, null, tint = AppColors.accent)
                         Spacer(Modifier.width(16.dp))
                         Column {
                             Text(
@@ -58,13 +58,13 @@ internal fun RestSheet(home: HomeViewModel, hp: HpViewModel, dismiss: () -> Unit
                             )
                             Text(
                                 stringResource(if (short) R.string.rest_short_confirm_body else R.string.rest_long_confirm_body),
-                                style = MaterialTheme.typography.bodySmall, color = AppColors.TextGrey,
+                                style = MaterialTheme.typography.bodySmall, color = AppColors.secondaryText,
                             )
                         }
                     }
                 }
                 TextButton(onClick = dismiss, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.common_cancel), color = AppColors.TextGrey)
+                    Text(stringResource(R.string.common_cancel), color = AppColors.secondaryText)
                 }
             }
         }
@@ -80,7 +80,7 @@ internal fun RestSheet(home: HomeViewModel, hp: HpViewModel, dismiss: () -> Unit
                         Text(stringResource(if (short) R.string.rest_short_confirm_body else R.string.rest_long_confirm_body))
                         if (short && canSpend) {
                             TextButton(onClick = { step = RestStep.Dice }) {
-                                Text(stringResource(R.string.rest_with_dice), color = AppColors.Gold)
+                                Text(stringResource(R.string.rest_with_dice), color = AppColors.accent)
                             }
                         }
                     }
@@ -92,18 +92,18 @@ internal fun RestSheet(home: HomeViewModel, hp: HpViewModel, dismiss: () -> Unit
                     }) {
                         Text(
                             stringResource(if (short && canSpend) R.string.rest_no_dice else R.string.rest_confirm),
-                            color = AppColors.Gold,
+                            color = AppColors.accent,
                         )
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = dismiss) {
-                        Text(stringResource(R.string.common_cancel), color = AppColors.TextGrey)
+                        Text(stringResource(R.string.common_cancel), color = AppColors.secondaryText)
                     }
                 },
-                containerColor = AppColors.CardBg,
-                titleContentColor = AppColors.TextWhite,
-                textContentColor = AppColors.TextGrey,
+                containerColor = AppColors.card,
+                titleContentColor = AppColors.text,
+                textContentColor = AppColors.secondaryText,
             )
         }
         RestStep.Dice -> HitDiceSpendDialog(

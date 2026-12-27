@@ -37,9 +37,9 @@ internal fun FilterChipMini(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val bg = if (selected) AppColors.Gold else AppColors.CardBg
-    val fg = if (selected) AppColors.BgDark else AppColors.TextWhite
-    val border = if (selected) AppColors.Gold else AppColors.Outline
+    val bg = if (selected) AppColors.accent else AppColors.card
+    val fg = if (selected) AppColors.bottom else AppColors.text
+    val border = if (selected) AppColors.accent else AppColors.outline
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(20.dp))

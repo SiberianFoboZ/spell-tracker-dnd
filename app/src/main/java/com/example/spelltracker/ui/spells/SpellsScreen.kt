@@ -50,10 +50,10 @@ fun SpellsScreen(viewModel: SpellsViewModel, onOpenSpell: (Long) -> Unit) {
         viewModel.setFilters(it)
     }
 
-    Column(Modifier.fillMaxSize().background(AppColors.ScreenGradient)) {
+    Column(Modifier.fillMaxSize().background(AppColors.gradient)) {
         if (state.isLoading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = AppColors.Gold)
+                CircularProgressIndicator(color = AppColors.accent)
             }
             return@Column
         }
@@ -74,12 +74,12 @@ fun SpellsScreen(viewModel: SpellsViewModel, onOpenSpell: (Long) -> Unit) {
                 modifier = Modifier.size(52.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = if (tags.isEmpty()) AppColors.CardBgLighter else AppColors.Gold,
-                    contentColor = if (tags.isEmpty()) AppColors.Gold else AppColors.BgDark,
+                    containerColor = if (tags.isEmpty()) AppColors.raised else AppColors.accent,
+                    contentColor = if (tags.isEmpty()) AppColors.accent else AppColors.bottom,
                 ),
             ) {
                 BadgedBox(badge = {
-                    if (tags.isNotEmpty()) Badge(containerColor = AppColors.BgDark, contentColor = AppColors.Gold) {
+                    if (tags.isNotEmpty()) Badge(containerColor = AppColors.bottom, contentColor = AppColors.accent) {
                         Text(tags.size.toString())
                     }
                 }) {
@@ -89,7 +89,7 @@ fun SpellsScreen(viewModel: SpellsViewModel, onOpenSpell: (Long) -> Unit) {
         }
         Row(
             Modifier.padding(horizontal = 12.dp).fillMaxWidth()
-                .background(AppColors.CardBg, RoundedCornerShape(14.dp)).padding(3.dp),
+                .background(AppColors.card, RoundedCornerShape(14.dp)).padding(3.dp),
         ) {
             for (only in listOf(false, true)) {
                 val selected = state.showPreparedOnly == only
@@ -134,9 +134,9 @@ fun SpellsScreen(viewModel: SpellsViewModel, onOpenSpell: (Long) -> Unit) {
                             label = { Text(tag.title) },
                             trailingIcon = { Icon(Icons.Filled.Close, remove, Modifier.size(16.dp)) },
                             colors = InputChipDefaults.inputChipColors(
-                                selectedContainerColor = AppColors.CardBgLighter,
-                                selectedLabelColor = AppColors.Cream,
-                                selectedTrailingIconColor = AppColors.Gold,
+                                selectedContainerColor = AppColors.raised,
+                                selectedLabelColor = AppColors.cream,
+                                selectedTrailingIconColor = AppColors.accent,
                             ),
                         )
                     }
@@ -153,15 +153,15 @@ fun SpellsScreen(viewModel: SpellsViewModel, onOpenSpell: (Long) -> Unit) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         val noPrepared = state.showPreparedOnly && state.preparedIds.isEmpty()
                         Text(stringResource(if (noPrepared) R.string.spells_empty_no_prepared else R.string.book_empty),
-                            color = AppColors.TextGrey)
+                            color = AppColors.secondaryText)
                         if (state.showPreparedOnly) {
                             TextButton(onClick = { viewModel.setPreparedOnly(false) }) {
-                                Text(stringResource(R.string.spells_prepared_action_show_all), color = AppColors.Gold)
+                                Text(stringResource(R.string.spells_prepared_action_show_all), color = AppColors.accent)
                             }
                         }
                         if (filters.hasAny) {
                             TextButton(onClick = { change(filters.reset()) }) {
-                                Text(stringResource(R.string.spells_filter_clear), color = AppColors.Gold)
+                                Text(stringResource(R.string.spells_filter_clear), color = AppColors.accent)
                             }
                         }
                     }
@@ -188,7 +188,7 @@ internal fun Choice(
     modifier: Modifier = Modifier, onClick: () -> Unit,
 ) {
     val view = LocalView.current
-    val bg by animateColorAsState(if (selected) AppColors.Gold else AppColors.CardBg, tween(150), label = "selection")
+    val bg by animateColorAsState(if (selected) AppColors.accent else AppColors.card, tween(150), label = "selection")
     Box(
         modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(11.dp)).background(bg)
             .selectable(selected = selected, role = Role.RadioButton) {
@@ -197,7 +197,7 @@ internal fun Choice(
             }.semantics { contentDescription = description }.padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = if (selected) AppColors.BgDark else AppColors.TextWhite,
+        Text(text, color = if (selected) AppColors.bottom else AppColors.text,
             style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
     }
 }
@@ -208,22 +208,22 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        placeholder = { Text(stringResource(R.string.spells_search_placeholder), color = AppColors.TextGrey) },
-        leadingIcon = { Icon(Icons.Filled.Search, null, tint = AppColors.Gold) },
+        placeholder = { Text(stringResource(R.string.spells_search_placeholder), color = AppColors.secondaryText) },
+        leadingIcon = { Icon(Icons.Filled.Search, null, tint = AppColors.accent) },
         shape = RoundedCornerShape(16.dp),
         trailingIcon = if (value.isEmpty()) null else ({
             IconButton(onClick = { focus.clearFocus(); onChange("") }) {
-                Icon(Icons.Filled.Close, stringResource(R.string.clear_search), tint = AppColors.TextWhite)
+                Icon(Icons.Filled.Close, stringResource(R.string.clear_search), tint = AppColors.text)
             }
         }),
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = AppColors.TextWhite,
-            unfocusedTextColor = AppColors.TextWhite,
-            focusedBorderColor = AppColors.PurpleLight,
-            unfocusedBorderColor = AppColors.Outline,
-            cursorColor = AppColors.Gold,
+            focusedTextColor = AppColors.text,
+            unfocusedTextColor = AppColors.text,
+            focusedBorderColor = AppColors.highlight,
+            unfocusedBorderColor = AppColors.outline,
+            cursorColor = AppColors.accent,
         ),
     )
 }
@@ -237,9 +237,9 @@ private fun SpellRow(
 ) {
     val view = LocalView.current
     val label = stringResource(if (isPrepared) R.string.unprepare_spell else R.string.prepare_spell, spell.name)
-    val bg by animateColorAsState(if (isPrepared) AppColors.CardBgLighter else AppColors.CardBg,
+    val bg by animateColorAsState(if (isPrepared) AppColors.raised else AppColors.card,
         tween(180), label = "spellBackground")
-    val edge by animateColorAsState(if (isPrepared) AppColors.GoldDeep else AppColors.Outline,
+    val edge by animateColorAsState(if (isPrepared) AppColors.accentEdge else AppColors.outline,
         tween(180), label = "spellOutline")
     Row(
         modifier = Modifier
@@ -259,9 +259,9 @@ private fun SpellRow(
                 view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             },
             colors = CheckboxDefaults.colors(
-                checkedColor = AppColors.Gold,
-                uncheckedColor = AppColors.TextGreyDark,
-                checkmarkColor = AppColors.BgDark,
+                checkedColor = AppColors.accent,
+                uncheckedColor = AppColors.muted,
+                checkmarkColor = AppColors.bottom,
             ),
         )
         Spacer(Modifier.size(6.dp))
@@ -270,7 +270,7 @@ private fun SpellRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 spell.name,
-                color = AppColors.TextWhite,
+                color = AppColors.text,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
@@ -280,7 +280,7 @@ private fun SpellRow(
             if (subtitle.isNotBlank()) {
                 Text(
                     subtitle,
-                    color = AppColors.TextGrey,
+                    color = AppColors.secondaryText,
                     fontSize = 11.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -306,12 +306,12 @@ private fun LevelBadge(level: Int) {
         modifier = Modifier
             .size(32.dp)
             .clip(RoundedCornerShape(6.dp))
-            .background(AppColors.PurpleDeep),
+            .background(AppColors.top),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             if (level == 0) "0" else romanLevel(level),
-            color = AppColors.Gold,
+            color = AppColors.accent,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
         )

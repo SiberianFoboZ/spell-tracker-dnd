@@ -1,56 +1,55 @@
 package com.example.spelltracker.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.example.spelltracker.data.ThemeColors
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
-/**
- * Тёмная цветовая схема Material 3 на базе [AppColors].
- * Приложение всегда работает в тёмной теме — осветлённая палитра
- * не предусмотрена (это магический гримуар, а не офисное приложение).
- */
-private val DarkColors = darkColorScheme(
-    primary           = AppColors.Purple,
-    onPrimary         = AppColors.TextWhite,
-    primaryContainer  = AppColors.PurpleLight,
-    onPrimaryContainer= AppColors.BgDark,
+private val LocalPalette = staticCompositionLocalOf { Palette(ThemeColors.amethyst) }
 
-    secondary         = AppColors.Gold,
-    onSecondary       = AppColors.BgDark,
-    secondaryContainer= AppColors.GoldDeep,
-    onSecondaryContainer= AppColors.TextWhite,
+internal val AppColors: Palette
+    @Composable get() = LocalPalette.current
 
-    tertiary          = AppColors.PurpleLight,
-    onTertiary        = AppColors.BgDark,
+private fun scheme(colors: Palette) = darkColorScheme(
+    primary           = colors.primary,
+    onPrimary         = colors.text,
+    primaryContainer  = colors.highlight,
+    onPrimaryContainer= colors.bottom,
 
-    background        = AppColors.BgDark,
-    onBackground      = AppColors.TextWhite,
+    secondary         = colors.accent,
+    onSecondary       = colors.bottom,
+    secondaryContainer= colors.accentEdge,
+    onSecondaryContainer= colors.bottom,
 
-    surface           = AppColors.CardBg,
-    onSurface         = AppColors.TextWhite,
-    surfaceVariant    = AppColors.CardBgLighter,
-    onSurfaceVariant  = AppColors.TextGrey,
+    tertiary          = colors.highlight,
+    onTertiary        = colors.bottom,
 
-    error             = AppColors.Error,
-    onError           = AppColors.TextWhite,
+    background        = colors.bottom,
+    onBackground      = colors.text,
 
-    outline           = AppColors.Outline,
-    outlineVariant    = AppColors.BgPurpleDeep,
+    surface           = colors.card,
+    onSurface         = colors.text,
+    surfaceVariant    = colors.raised,
+    onSurfaceVariant  = colors.secondaryText,
+
+    error             = colors.error,
+    onError           = colors.bottom,
+
+    outline           = colors.outline,
+    outlineVariant    = colors.top,
 )
 
-/**
- * Корневой Composable темы. Применяется в `MainActivity.setContent`.
- * Форсирует тёмную тему независимо от системной.
- */
 @Composable
-fun SpellTrackerTheme(
-    @Suppress("UNUSED_PARAMETER") darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
-    MaterialTheme(
-        colorScheme = DarkColors,
-        typography  = AppTypography,
-        content     = content,
-    )
+fun SpellTrackerTheme(colors: ThemeColors, content: @Composable () -> Unit) {
+    val palette = remember(colors) { Palette(colors) }
+    CompositionLocalProvider(LocalPalette provides palette) {
+        MaterialTheme(
+            colorScheme = remember(palette) { scheme(palette) },
+            typography = AppTypography,
+            content = content,
+        )
+    }
 }

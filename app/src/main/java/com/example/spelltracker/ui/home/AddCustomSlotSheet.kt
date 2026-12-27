@@ -98,8 +98,8 @@ fun AddCustomSlotSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-        containerColor = AppColors.BgDark,
-        contentColor = AppColors.TextWhite,
+        containerColor = AppColors.bottom,
+        contentColor = AppColors.text,
         dragHandle = { BottomSheetDefaults.DragHandle() },
         scrimColor = Color.Black.copy(alpha = 0.55f),
     ) {
@@ -117,7 +117,7 @@ fun AddCustomSlotSheet(
             ) {
                 Text(
                     stringResource(R.string.custom_slot_new_sheet_title),
-                    color = AppColors.TextWhite,
+                    color = AppColors.text,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
@@ -126,7 +126,7 @@ fun AddCustomSlotSheet(
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = stringResource(R.string.common_close),
-                        tint = AppColors.TextWhite,
+                        tint = AppColors.text,
                     )
                 }
             }
@@ -149,10 +149,10 @@ fun AddCustomSlotSheet(
                     .height(48.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.Gold,
-                    contentColor = AppColors.BgDark,
-                    disabledContainerColor = AppColors.CardBg,
-                    disabledContentColor = AppColors.TextGreyDark,
+                    containerColor = AppColors.accent,
+                    contentColor = AppColors.bottom,
+                    disabledContainerColor = AppColors.card,
+                    disabledContentColor = AppColors.muted,
                 ),
             ) {
                 Text(

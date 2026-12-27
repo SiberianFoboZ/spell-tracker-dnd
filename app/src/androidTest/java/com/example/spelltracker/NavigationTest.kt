@@ -129,12 +129,12 @@ class NavigationTest {
         for (tab in listOf(R.string.nav_resources, R.string.nav_health)) {
             text(tab).performClick()
             text(R.string.rest_title).performClick()
-            text(R.string.rest_long_title).performClick()
+            text(R.string.rest_long_confirm_body).performClick()
             text(R.string.rest_long_confirm_title).assertIsDisplayed()
             text(R.string.common_cancel).performClick()
             text(tab).assertIsSelected()
             text(R.string.rest_title).performClick()
-            text(R.string.rest_short_title).performClick()
+            text(R.string.rest_short_confirm_body).performClick()
             text(R.string.rest_short_confirm_title).assertIsDisplayed()
             text(R.string.common_cancel).performClick()
         }

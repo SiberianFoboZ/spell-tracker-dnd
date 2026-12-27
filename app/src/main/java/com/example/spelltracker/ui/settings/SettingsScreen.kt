@@ -39,36 +39,11 @@ import androidx.compose.ui.unit.sp
 import com.example.spelltracker.R
 import com.example.spelltracker.ui.theme.AppColors
 
-/**
- * Экран настроек (Этап 26).
- *
- * Текущее содержимое — единственная секция «Язык интерфейса» с
- * двумя radio-пунктами (Русский / English). Тап по пункту вызывает
- * [onLanguageSelected], который должен:
- *   1. применить новую локаль (`AppCompatDelegate.setApplicationLocales`)
- *   2. пересоздать Activity (`activity.recreate()`), чтобы Compose
- *      подхватил обновлённые строки. Без recreate() локаль записывается,
- *      но UI остаётся на старом языке до следующего запуска приложения.
- *
- * Поскольку настройки пока всего одна, делаем минималистичный список
- * без BottomSheet'ов и без сложных секций.
- *
- * Контейнер фона — сплошной [AppColors.BgDark], как у остальных
- * «вторичных» экранов (Spells, Characters, EditCustomSlot). Это
- * визуально отделяет Settings от Home (с градиентом) и сигнализирует
- * «вспомогательный экран».
- *
- * Навигация: из любой вкладки через шестерёнку в TopAppBar → [Routes.SETTINGS].
- *
- * @param currentTag текущий BCP-47 тег языка ("ru" / "en"). Если
- *                   значение не распознано, ни один radio не отмечен.
- * @param onLanguageSelected колбэк выбора языка (см. выше про recreate).
- * @param onBack             колбэк «Назад» для TopAppBar.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     currentTag: String,
+    onAppearance: () -> Unit,
     onLanguageSelected: (String) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -78,7 +53,7 @@ fun SettingsScreen(
                 title = {
                     Text(
                         stringResource(R.string.settings_title),
-                        color = AppColors.TextWhite,
+                        color = AppColors.text,
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
@@ -87,30 +62,39 @@ fun SettingsScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             stringResource(R.string.common_back),
-                            tint = AppColors.TextWhite,
+                            tint = AppColors.text,
                         )
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = AppColors.BgPurpleDeep,
-                    titleContentColor = AppColors.TextWhite,
-                    navigationIconContentColor = AppColors.TextWhite,
+                    containerColor = AppColors.top,
+                    titleContentColor = AppColors.text,
+                    navigationIconContentColor = AppColors.text,
                 ),
             )
         },
-        containerColor = AppColors.BgDark,
+        containerColor = AppColors.bottom,
     ) { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(AppColors.BgDark),
+                .background(AppColors.bottom),
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
+                item {
+                    Text(
+                        stringResource(R.string.appearance_title),
+                        color = AppColors.accent,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(AppColors.card).clickable(onClick = onAppearance).padding(20.dp),
+                    )
+                }
                 item {
                     LanguageSection(
                         currentTag = currentTag,
@@ -133,7 +117,7 @@ private fun LanguageSection(currentTag: String, onSelect: (String) -> Unit) {
         // Заголовок секции в стиле Material 3 (мелкий серый текст).
         Text(
             text = stringResource(R.string.lang_menu_title),
-            color = AppColors.TextGrey,
+            color = AppColors.secondaryText,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
@@ -143,7 +127,7 @@ private fun LanguageSection(currentTag: String, onSelect: (String) -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(AppColors.CardBg)
+                .background(AppColors.card)
                 .padding(vertical = 4.dp),
         ) {
             LanguageRow(
@@ -157,7 +141,7 @@ private fun LanguageSection(currentTag: String, onSelect: (String) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(AppColors.Outline.copy(alpha = 0.3f)),
+                    .background(AppColors.outline.copy(alpha = 0.3f)),
             )
             LanguageRow(
                 label = stringResource(R.string.lang_en),
@@ -191,13 +175,13 @@ private fun LanguageRow(
         Icon(
             imageVector = Icons.Filled.Language,
             contentDescription = null,
-            tint = if (selected) AppColors.Gold else AppColors.TextGrey,
+            tint = if (selected) AppColors.accent else AppColors.secondaryText,
             modifier = Modifier.size(20.dp),
         )
         Spacer(Modifier.size(12.dp))
         Text(
             text = label,
-            color = if (selected) AppColors.Gold else AppColors.TextWhite,
+            color = if (selected) AppColors.accent else AppColors.text,
             fontSize = 15.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             modifier = Modifier.weight(1f),
@@ -208,8 +192,8 @@ private fun LanguageRow(
             selected = selected,
             onClick = onClick,
             colors = RadioButtonDefaults.colors(
-                selectedColor = AppColors.Gold,
-                unselectedColor = AppColors.Outline,
+                selectedColor = AppColors.accent,
+                unselectedColor = AppColors.outline,
             ),
         )
     }

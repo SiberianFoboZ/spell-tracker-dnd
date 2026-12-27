@@ -46,7 +46,7 @@ fun HomeScreen(viewModel: HomeViewModel, onEditCustomSlot: (Long) -> Unit) {
     val arcanums = stringResource(R.string.home_section_arcanums)
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(AppColors.ScreenGradient),
+        modifier = Modifier.fillMaxSize().background(AppColors.gradient),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -61,7 +61,7 @@ fun HomeScreen(viewModel: HomeViewModel, onEditCustomSlot: (Long) -> Unit) {
                 SectionTitle(pact)
                 ResourceRow(
                     ranks[slot.level], "$pact ${ranks[slot.level]}", slot.used, slot.total,
-                    viewModel::spendPact, viewModel::restorePact, accent = AppColors.PurpleLight,
+                    viewModel::spendPact, viewModel::restorePact, accent = AppColors.highlight,
                 )
             }
         }
@@ -80,7 +80,7 @@ fun HomeScreen(viewModel: HomeViewModel, onEditCustomSlot: (Long) -> Unit) {
                 ResourceRow(
                     ranks[slot.level], "$arcanums ${ranks[slot.level]}", if (slot.used) 1 else 0, 1,
                     { viewModel.setArcanumUsed(slot.level, true) },
-                    { viewModel.setArcanumUsed(slot.level, false) }, accent = AppColors.Sky,
+                    { viewModel.setArcanumUsed(slot.level, false) }, accent = AppColors.sky,
                 )
             }
         }
@@ -88,7 +88,7 @@ fun HomeScreen(viewModel: HomeViewModel, onEditCustomSlot: (Long) -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { SectionTitle(stringResource(R.string.home_section_custom_slots)) }
                 IconButton(onClick = { adding = true }) {
-                    Icon(Icons.Filled.Add, stringResource(R.string.home_class_add_custom_content_description), tint = AppColors.Gold)
+                    Icon(Icons.Filled.Add, stringResource(R.string.home_class_add_custom_content_description), tint = AppColors.accent)
                 }
             }
         }
@@ -100,7 +100,7 @@ fun HomeScreen(viewModel: HomeViewModel, onEditCustomSlot: (Long) -> Unit) {
             ResourceRow(
                 slot.die.label, title, slot.used, slot.total,
                 { viewModel.spendCustom(slot.id) }, { viewModel.restoreCustom(slot.id) },
-                edit = { onEditCustomSlot(slot.id) }, accent = AppColors.Mint,
+                edit = { onEditCustomSlot(slot.id) }, accent = AppColors.mint,
                 rest = stringResource(if (slot.restType == RestType.SHORT) R.string.rest_short_title else R.string.rest_long_title),
             )
         }
@@ -132,23 +132,23 @@ private fun ClassSummary(state: HomeState, open: () -> Unit) {
         )
     }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppColors.Banner)
-            .border(1.dp, AppColors.PurpleLight.copy(alpha = .38f), RoundedCornerShape(16.dp))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppColors.banner)
+            .border(1.dp, AppColors.highlight.copy(alpha = .38f), RoundedCornerShape(16.dp))
             .clickable(onClickLabel = stringResource(R.string.manage_levels), onClick = open)
             .padding(horizontal = 14.dp, vertical = 8.dp).heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(caption, color = AppColors.TextWhite, fontWeight = FontWeight.Bold)
+            Text(caption, color = AppColors.text, fontWeight = FontWeight.Bold)
             if (state.spellMode != SpellMode.None) {
-                Text(stringResource(R.string.home_effective_caster_level_caption), color = AppColors.TextGrey, fontSize = 11.sp)
+                Text(stringResource(R.string.home_effective_caster_level_caption), color = AppColors.secondaryText, fontSize = 11.sp)
             }
         }
         if (state.spellMode != SpellMode.None) {
             RuneLevel(state.casterLevel)
         }
         Spacer(Modifier.width(16.dp))
-        Icon(Icons.Filled.Tune, stringResource(R.string.manage_levels), tint = AppColors.Gold)
+        Icon(Icons.Filled.Tune, stringResource(R.string.manage_levels), tint = AppColors.accent)
     }
 }
 
@@ -156,15 +156,15 @@ private fun ClassSummary(state: HomeState, open: () -> Unit) {
 private fun SectionTitle(text: String) {
     Row(Modifier.padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text.uppercase(), Modifier,
-            color = AppColors.Cream, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            color = AppColors.cream, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         Spacer(Modifier.width(12.dp))
-        HorizontalDivider(Modifier.weight(1f), color = AppColors.Outline)
+        HorizontalDivider(Modifier.weight(1f), color = AppColors.outline)
     }
 }
 
 @Composable
 private fun Hint(text: String) {
-    Text(text, Modifier.padding(vertical = 4.dp), color = AppColors.TextGrey, fontSize = 13.sp, lineHeight = 18.sp)
+    Text(text, Modifier.padding(vertical = 4.dp), color = AppColors.secondaryText, fontSize = 13.sp, lineHeight = 18.sp)
 }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -178,18 +178,18 @@ private fun ResourceRow(
     restore: () -> Unit,
     edit: (() -> Unit)? = null,
     rest: String? = null,
-    accent: Color = AppColors.Gold,
+    accent: Color = AppColors.accent,
 ) {
     val view = LocalView.current
     val remaining = total - used
     val background by animateColorAsState(
-        if (remaining == 0) AppColors.BgDark else AppColors.CardBg,
+        if (remaining == 0) AppColors.bottom else AppColors.card,
         tween(180), label = "resourceBackground",
     )
     val spendLabel = stringResource(R.string.spend_one, name)
     val available = stringResource(R.string.available_count, remaining, total)
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(background)
-        .border(1.dp, AppColors.Outline.copy(alpha = .55f), RoundedCornerShape(12.dp))) {
+        .border(1.dp, AppColors.outline.copy(alpha = .55f), RoundedCornerShape(12.dp))) {
         if (edit != null) {
             Row(
                 Modifier.fillMaxWidth().combinedClickable(onClick = edit, onLongClick = edit).padding(start = 14.dp, end = 12.dp, top = 6.dp).heightIn(min = 48.dp),
@@ -197,9 +197,9 @@ private fun ResourceRow(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-                    if (rest != null) Text(rest, fontSize = 12.sp, lineHeight = 16.sp, color = AppColors.TextGrey)
+                    if (rest != null) Text(rest, fontSize = 12.sp, lineHeight = 16.sp, color = AppColors.secondaryText)
                 }
-                Icon(Icons.Filled.Edit, stringResource(R.string.edit_resource, name), tint = AppColors.Gold)
+                Icon(Icons.Filled.Edit, stringResource(R.string.edit_resource, name), tint = AppColors.accent)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -226,7 +226,7 @@ private fun ResourceRow(
                 Text(
                     "$remaining / $total",
                     modifier = Modifier.padding(horizontal = 10.dp),
-                    color = if (remaining == 0) AppColors.TextGrey else AppColors.TextWhite,
+                    color = if (remaining == 0) AppColors.secondaryText else AppColors.text,
                     fontSize = 14.sp, fontWeight = FontWeight.Bold,
                 )
             }
@@ -235,7 +235,7 @@ private fun ResourceRow(
                 view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             }) {
                 Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.restore_one, name),
-                    tint = if (used > 0) AppColors.Gold else AppColors.TextGreyDark)
+                    tint = if (used > 0) AppColors.accent else AppColors.muted)
             }
         }
     }

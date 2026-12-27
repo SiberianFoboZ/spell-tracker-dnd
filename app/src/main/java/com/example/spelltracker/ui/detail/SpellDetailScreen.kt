@@ -78,7 +78,7 @@ fun SpellDetailScreen(
                 title = {
                     Text(
                         text = state.spell?.name.orEmpty(),
-                        color = AppColors.TextWhite,
+                        color = AppColors.text,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                     )
@@ -88,34 +88,34 @@ fun SpellDetailScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             stringResource(R.string.common_back),
-                            tint = AppColors.TextWhite,
+                            tint = AppColors.text,
                         )
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = AppColors.BgPurpleDeep,
+                    containerColor = AppColors.top,
                 ),
             )
         },
-        containerColor = AppColors.BgDark,
+        containerColor = AppColors.bottom,
     ) { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(AppColors.BgDark)
+                .background(AppColors.bottom)
         ) {
             when {
                 state.isLoading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = AppColors.Gold)
+                        CircularProgressIndicator(color = AppColors.accent)
                     }
                 }
                 state.spell == null -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
                             stringResource(R.string.detail_not_found),
-                            color = AppColors.TextGrey,
+                            color = AppColors.secondaryText,
                             fontSize = 14.sp,
                         )
                     }
@@ -132,10 +132,10 @@ fun SpellDetailScreen(
                         HeaderCard(spell)
                         MetaCard(spell)
                         if (spell.descriptionHtml.isNotBlank()) {
-                            HtmlBlock(stringResource(R.string.detail_section_description), parseSpellHtml(spell.descriptionHtml))
+                            HtmlBlock(stringResource(R.string.detail_section_description), parseSpellHtml(spell.descriptionHtml, AppColors.accent))
                         }
                         if (spell.upperLevel.isNotBlank()) {
-                            HtmlBlock(stringResource(R.string.detail_section_upper_level), parseSpellHtml(spell.upperLevel))
+                            HtmlBlock(stringResource(R.string.detail_section_upper_level), parseSpellHtml(spell.upperLevel, AppColors.accent))
                         }
                         Spacer(Modifier.height(8.dp))
                         Button(
@@ -145,8 +145,8 @@ fun SpellDetailScreen(
                                 .height(48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (state.isPrepared) AppColors.Purple else AppColors.Gold,
-                                contentColor = if (state.isPrepared) AppColors.TextWhite else AppColors.BgDark,
+                                containerColor = if (state.isPrepared) AppColors.primary else AppColors.accent,
+                                contentColor = if (state.isPrepared) AppColors.text else AppColors.bottom,
                             ),
                         ) {
                             Icon(
@@ -176,27 +176,27 @@ private fun HeaderCard(spell: Spell) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Brush.verticalGradient(listOf(AppColors.Purple, AppColors.PurpleDeep)))
+            .background(Brush.verticalGradient(listOf(AppColors.primary, AppColors.top)))
             .padding(16.dp),
     ) {
         Column {
             Text(
                 text = spellLevelLabel(spell.level),
-                color = AppColors.Cream,
+                color = AppColors.cream,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 text = spell.name,
-                color = AppColors.TextWhite,
+                color = AppColors.text,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
             )
             if (spell.nameEng.isNotBlank() && spell.nameEng != spell.name) {
                 Text(
                     text = spell.nameEng,
-                    color = AppColors.Cream,
+                    color = AppColors.cream,
                     fontSize = 13.sp,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                 )
@@ -206,7 +206,7 @@ private fun HeaderCard(spell: Spell) {
                 if (spell.school.isNotBlank()) {
                     Text(
                         text = schoolLabel(spell.school),
-                        color = AppColors.Gold,
+                        color = AppColors.accent,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -233,12 +233,12 @@ private fun PillTag(text: String) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(AppColors.PurpleDeep)
+            .background(AppColors.top)
             .padding(horizontal = 8.dp, vertical = 3.dp),
     ) {
         Text(
             text = text,
-            color = AppColors.Cream,
+            color = AppColors.cream,
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
         )
@@ -251,8 +251,8 @@ private fun MetaCard(spell: Spell) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(AppColors.CardBg)
-            .border(1.dp, AppColors.Outline, RoundedCornerShape(14.dp))
+            .background(AppColors.card)
+            .border(1.dp, AppColors.outline, RoundedCornerShape(14.dp))
             .padding(12.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -289,14 +289,14 @@ private fun MetaRow(label: String, value: String) {
     Row(verticalAlignment = Alignment.Top) {
         Text(
             text = label,
-            color = AppColors.PurpleLight,
+            color = AppColors.highlight,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.width(110.dp),
         )
         Text(
             text = value,
-            color = AppColors.TextWhite,
+            color = AppColors.text,
             fontSize = 13.sp,
         )
     }
@@ -308,21 +308,21 @@ private fun HtmlBlock(title: String, body: AnnotatedString) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(AppColors.CardBg)
-            .border(1.dp, AppColors.Outline, RoundedCornerShape(14.dp))
+            .background(AppColors.card)
+            .border(1.dp, AppColors.outline, RoundedCornerShape(14.dp))
             .padding(12.dp),
     ) {
         Column {
             Text(
                 title,
-                color = AppColors.PurpleLight,
+                color = AppColors.highlight,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 text = body,
-                color = AppColors.TextWhite,
+                color = AppColors.text,
                 fontSize = 13.sp,
             )
         }

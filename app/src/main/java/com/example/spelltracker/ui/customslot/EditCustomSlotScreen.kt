@@ -71,7 +71,7 @@ fun EditCustomSlotScreen(
                 title = {
                     Text(
                         stringResource(R.string.custom_slot_edit_screen_title),
-                        color = AppColors.TextWhite,
+                        color = AppColors.text,
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
@@ -80,16 +80,16 @@ fun EditCustomSlotScreen(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             stringResource(R.string.common_back),
-                            tint = AppColors.TextWhite,
+                            tint = AppColors.text,
                         )
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = AppColors.BgPurpleDeep,
+                    containerColor = AppColors.top,
                 ),
             )
         },
-        containerColor = AppColors.BgDark,
+        containerColor = AppColors.bottom,
     ) { padding ->
         val slot = state.slot
         if (slot == null) {
@@ -103,7 +103,7 @@ fun EditCustomSlotScreen(
                 Text(
                     if (state.isFound) stringResource(R.string.common_loading)
                     else stringResource(R.string.custom_slot_not_found),
-                    color = AppColors.TextGrey,
+                    color = AppColors.secondaryText,
                     fontSize = 14.sp,
                 )
             }
@@ -135,10 +135,10 @@ fun EditCustomSlotScreen(
                         .height(48.dp),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = AppColors.Gold,
-                        contentColor = AppColors.BgDark,
-                        disabledContainerColor = AppColors.CardBg,
-                        disabledContentColor = AppColors.TextGreyDark,
+                        containerColor = AppColors.accent,
+                        contentColor = AppColors.bottom,
+                        disabledContainerColor = AppColors.card,
+                        disabledContentColor = AppColors.muted,
                     ),
                 ) {
                     Text(
@@ -156,9 +156,9 @@ fun EditCustomSlotScreen(
                         .height(48.dp),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = AppColors.Error,
+                        contentColor = AppColors.error,
                     ),
-                    border = BorderStroke(1.dp, AppColors.Error),
+                    border = BorderStroke(1.dp, AppColors.error),
                 ) {
                     Icon(
                         Icons.Filled.Delete,
@@ -198,19 +198,19 @@ fun EditCustomSlotScreen(
                 }) {
                     Text(
                         stringResource(R.string.custom_slot_delete_confirm),
-                        color = AppColors.Error,
+                        color = AppColors.error,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text(stringResource(R.string.common_cancel), color = AppColors.TextGrey)
+                    Text(stringResource(R.string.common_cancel), color = AppColors.secondaryText)
                 }
             },
-            containerColor   = AppColors.CardBg,
-            titleContentColor = AppColors.TextWhite,
-            textContentColor  = AppColors.TextGrey,
+            containerColor   = AppColors.card,
+            titleContentColor = AppColors.text,
+            textContentColor  = AppColors.secondaryText,
         )
     }
 }

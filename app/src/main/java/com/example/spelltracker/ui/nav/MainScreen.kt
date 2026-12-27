@@ -57,15 +57,15 @@ fun MainScreen(
     LaunchedEffect(pager.currentPage) { focus.clearFocus() }
 
     Scaffold(
-        containerColor = AppColors.BgDark,
-        contentColor = AppColors.TextWhite,
+        containerColor = AppColors.bottom,
+        contentColor = AppColors.text,
         topBar = {
             val state by home.state.collectAsState()
             CharacterBar(characters, state.classLevels, { switching = true }, onOpenSettings)
         },
         snackbarHost = {
             SnackbarHost(snackbar) {
-                Snackbar(snackbarData = it, containerColor = AppColors.CardBgLighter, contentColor = AppColors.Gold)
+                Snackbar(snackbarData = it, containerColor = AppColors.raised, contentColor = AppColors.accent)
             }
         },
         bottomBar = {
@@ -74,15 +74,15 @@ fun MainScreen(
                     OutlinedButton(
                         onClick = { resting = true },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.Gold),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.GoldDeep),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.accent),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.accentEdge),
                     ) {
                         Icon(Icons.Filled.Bed, null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.rest_title))
                     }
                 }
-                NavigationBar(containerColor = AppColors.BgPurpleDeep) {
+                NavigationBar(containerColor = AppColors.top) {
                     Tab.entries.forEach { tab ->
                         NavigationBarItem(
                             selected = pager.currentPage == tab.ordinal,
@@ -90,11 +90,11 @@ fun MainScreen(
                             icon = { Icon(tab.icon, null) },
                             label = { Text(stringResource(tab.label)) },
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = AppColors.BgDark,
-                                selectedTextColor = AppColors.Gold,
-                                indicatorColor = AppColors.Gold,
-                                unselectedIconColor = AppColors.TextGrey,
-                                unselectedTextColor = AppColors.TextGrey,
+                                selectedIconColor = AppColors.bottom,
+                                selectedTextColor = AppColors.accent,
+                                indicatorColor = AppColors.accent,
+                                unselectedIconColor = AppColors.secondaryText,
+                                unselectedTextColor = AppColors.secondaryText,
                             ),
                         )
                     }
@@ -132,7 +132,7 @@ private fun CharacterBar(
     val name = list.find { it.id == activeId }?.name.orEmpty()
     val classes = classSummary(levels)
     TopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = AppColors.BgPurpleDeep),
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = AppColors.top),
         title = {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(
@@ -141,27 +141,27 @@ private fun CharacterBar(
                 ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.Person, stringResource(R.string.characters_title), tint = AppColors.Gold)
+                Icon(Icons.Filled.Person, stringResource(R.string.characters_title), tint = AppColors.accent)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f, fill = false)) {
                     Text(
                         name.ifBlank { stringResource(R.string.characters_default_name) },
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold, color = AppColors.TextWhite,
+                        fontWeight = FontWeight.Bold, color = AppColors.text,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         classes.ifEmpty { stringResource(R.string.characters_title) },
-                        style = MaterialTheme.typography.bodySmall, color = AppColors.TextGrey,
+                        style = MaterialTheme.typography.bodySmall, color = AppColors.secondaryText,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Icon(Icons.Filled.KeyboardArrowDown, null, tint = AppColors.Gold)
+                Icon(Icons.Filled.KeyboardArrowDown, null, tint = AppColors.accent)
             }
         },
         actions = {
             IconButton(onClick = onSettings) {
-                Icon(Icons.Filled.Settings, stringResource(R.string.settings_open_content_description), tint = AppColors.TextWhite)
+                Icon(Icons.Filled.Settings, stringResource(R.string.settings_open_content_description), tint = AppColors.text)
             }
         },
     )

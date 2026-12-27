@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spell Tracker · Примерка тем</title>
+<style>
+*{box-sizing:border-box}
+body{background:#111118;color:#faf7ff;font:16px/1.45 system-ui;margin:0}
+main{display:grid;grid-template-columns:minmax(300px,390px) minmax(300px,380px);gap:6vw;max-width:940px;margin:5vh auto;padding:24px;align-items:center}
+h1,h2,p{margin:0 0 16px} small,footer{color:#bdbacb}
+label, .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+select,button,input{font:inherit;color:inherit;background:#262633;border:1px solid #484759;border-radius:10px;padding:8px;cursor:pointer;min-width:0}
+select{max-width:58%}input[type=color]{padding:2px;width:80px;height:36px}
+button{padding:11px 16px;background:#e0cbff;color:#211635;font-weight:600}
+fieldset{margin:22px 0 12px;border:1px solid #484759;border-radius:16px;padding:8px 18px 14px}
+legend{color:#e0cbff;padding:0 6px}footer{font-size:14px;margin-top:12px}
+article{padding:24px 18px;background:linear-gradient(var(--top),var(--bottom));border:6px solid #393843;border-radius:36px;box-shadow:0 20px 60px #0006;color:#fff}
+header{text-align:center;padding:6px 0 20px}header b{display:block;font: bold 32px Georgia;color:var(--accent)}
+section{background:var(--card);border-radius:18px;padding:18px;margin:12px 0}
+article .row{margin:0}strong{color:var(--accent)}article small{color:#eee9fc}
+.slots{display:flex;gap:10px;margin-top:16px}
+i{width:35px;height:35px;border-radius:7px;background:var(--accent)}
+i:last-child{background:transparent;border:2px solid #ffffff77}
+.hp{height:7px;border-radius:8px;background:linear-gradient(90deg,#ff95a7 25%,#ffffff26 25%);margin:14px 0}
+.danger{color:#ff95a7;font-size:14px}
+.spell{border-left:4px solid var(--mark)}.spell span{color:var(--mark)}
+nav{display:flex;justify-content:space-around;padding:16px 0 6px;font-size:14px}
+@media(max-width:740px){
+  main{display:flex;flex-direction:column;margin:auto;max-width:440px;padding:12px;gap:12px}
+  main>div,article{width:100%}
+  article{order:-1;padding:8px;border-width:3px;border-radius:18px}
+  header{padding:0}header b{font-size:22px}
+  section{padding:10px;margin:5px 0;border-radius:12px}
+  nav{display:none}
+  .slots,.hp{margin:6px 0}i{width:24px;height:24px}
+  @media(min-height:720px){
+    article{position:sticky;top:4px;z-index:1}
+    input,select,button{scroll-margin-top:340px}
+  }
+}
+</style>
+<main>
+<div>
+<small>SPELL TRACKER　 /　 МАКЕТ</small>
+<h1>Оформление</h1>
+<label>Общая тема<select id="globalTheme"></select></label>
+<label>Герой<select id="hero"><option>Лира</option><option>Торин</option></select></label>
+<label>Тема героя<select id="personal"></select></label>
+<fieldset>
+<legend>Создать на основе выбранной темы</legend>
+<div id="colors"></div>
+<small id="hint"></small>
+<label>Название<input type="text" id="titleInput" size="13" maxlength="24" placeholder="Моя тема"></label>
+<label>Применить<select id="target"><option>Для героя</option><option>Как общую</option></select></label>
+<div class="row"><button id="save">Сохранить копию</button><button id="cancel">Отмена</button></div>
+</fieldset>
+<footer>Макет хранит изменения до перезагрузки. При смене героя или темы черновик сбрасывается.</footer>
+</div>
+<article id="phone">
+<header><b id="nameView"></b><small id="themeView" aria-live="polite"></small></header>
+<section><div class="row"><b>Ячейки · 1 уровень</b><strong>3 / 4</strong></div>
+<div class="slots"><i></i><i></i><i></i><i></i></div></section>
+<section><div class="row"><b>Здоровье</b><b>8 / 32</b></div>
+<div class="hp"></div><div class="danger">⚠ Мало хитов</div></section>
+<section class="spell"><div class="row"><b>Щит</b><span>✓ Готово</span></div><small>1 уровень · Ограждение</small></section>
+<nav><strong>Ресурсы</strong>Здоровье　 Книга</nav>
+</article>
+</main>
+<script>
+const el = id => document.getElementById(id)
+const themes = [
+  ['Аметист','#241935','#130f20','#251e37','#ffd16f','#ccaaff'],
+  ['Лес','#10382f','#091b17','#16332a','#ffc474','#82edbc'],
+  ['Полночь','#182d50','#080e20','#162440','#69e6ee','#c4baff']
+]
+const heroes = [-1,1]
+const keys = ['top','bottom','card','accent','mark']
+const labels = ['Фон сверху','Фон снизу','Карточки','Акцент','Выделение']
+const general = el('globalTheme'), personal = el('personal'), hero = el('hero')
+const titleInput = el('titleInput'), target = el('target')
+const fields = keys.map((key,i)=>{
+  const label = document.createElement('label')
+  label.textContent = labels[i]
+  const field = document.createElement('input')
+  field.type = 'color'
+  field.oninput = () => render(true)
+  label.append(field)
+  el('colors').append(label)
+  return field
+})
+function addChoice(theme,i) {
+  for (const select of [general,personal]) select.add(new Option(theme[0],i))
+}
+personal.add(new Option('Как в приложении',-1))
+themes.forEach(addChoice)
+function active() {
+  return themes[Number(personal.value === '-1' ? general.value : personal.value)]
+}
+// Keep the selected values in the draft. Adjust only the rendered palette.
+function luminance(rgb) {
+  return rgb.reduce((sum,byte,i)=>{
+    const v = byte/255
+    return sum + [0.2126,0.7152,0.0722][i]*(v<=0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4)
+  },0)
+}
+function readable(hex,background) {
+  let rgb = hex.slice(1).match(/../g).map(v=>parseInt(v,16))
+  while (background ? luminance(rgb)>0.07 : luminance(rgb)<0.5) {
+    rgb = rgb.map(v=>background ? Math.floor(v*0.9) : Math.ceil(v*0.9+25.5))
+  }
+  return '#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('')
+}
+function render(draft) {
+  el('nameView').textContent = hero.value
+  el('themeView').textContent = draft ? 'Предпросмотр · '+(titleInput.value.trim() || 'Моя тема') : active()[0]
+  const adjusted = []
+  fields.forEach((f,i)=>{
+    const color = readable(f.value,i<3)
+    if (color !== f.value) adjusted.push(labels[i].toLowerCase())
+    el('phone').style.setProperty('--'+keys[i],color)
+  })
+  el('hint').textContent = adjusted.length ? 'Для читаемости скорректирована яркость ('+adjusted.join(', ')+').' : ''
+}
+function refresh() {
+  personal.value = heroes[hero.selectedIndex]
+  fields.forEach((f,i)=>f.value = active()[i+1])
+  titleInput.value = ''
+  target.selectedIndex = 0
+  render(false)
+}
+hero.onchange = general.onchange = el('cancel').onclick = refresh
+personal.onchange = () => {
+  heroes[hero.selectedIndex] = Number(personal.value)
+  refresh()
+}
+titleInput.oninput = () => render(true)
+el('save').onclick = () => {
+  const name = titleInput.value.trim() || 'Моя тема'
+  if (themes.some(t=>t[0]===name)) return alert('Выберите другое название')
+  const i = themes.push([name,...fields.map(f=>f.value)])-1
+  addChoice(themes[i],i)
+  if (target.selectedIndex === 0) heroes[hero.selectedIndex] = i
+  else {
+    general.value = i
+    if (personal.value !== '-1') alert('Общая тема изменена. У героя остаётся своя тема.')
+  }
+  refresh()
+}
+refresh()
+</script>
+</html>

@@ -58,7 +58,7 @@ fun HpScreen(viewModel: HpViewModel) {
     val emptyHint = stringResource(R.string.hp_empty_hint)
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(AppColors.ScreenGradient),
+        modifier = Modifier.fillMaxSize().background(AppColors.gradient),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
@@ -123,11 +123,11 @@ private fun HpHealthSection(
                 for (damage in listOf(true, false)) {
                     val enabled = if (damage) state.hp.effectiveHp > 0 else state.hp.currentHp < state.hp.maxHp
                     Column(
-                        Modifier.weight(1f).background(AppColors.CardBg, RoundedCornerShape(12.dp)).padding(top = 8.dp),
+                        Modifier.weight(1f).background(AppColors.card, RoundedCornerShape(12.dp)).padding(top = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(stringResource(if (damage) R.string.hp_damage else R.string.hp_heal),
-                            fontSize = 13.sp, color = AppColors.TextGrey)
+                            fontSize = 13.sp, color = AppColors.secondaryText)
                         Row {
                             for (amount in listOf(1, 5)) {
                                 val label = stringResource(if (damage) R.string.hp_damage_amount else R.string.hp_heal_amount, amount)
@@ -138,7 +138,7 @@ private fun HpHealthSection(
                                 ) {
                                     Text(
                                         (if (damage) "−" else "+") + amount,
-                                        color = if (!enabled) AppColors.TextGreyDark else if (damage) AppColors.Error else AppColors.Mint,
+                                        color = if (!enabled) AppColors.muted else if (damage) AppColors.error else AppColors.mint,
                                         fontSize = 18.sp, fontWeight = FontWeight.Bold,
                                     )
                                 }
@@ -166,9 +166,9 @@ private fun HpCard(
     val progress by animateFloatAsState(fraction, tween(260), label = "hpProgress")
     val tint by animateColorAsState(
         when {
-            fraction <= .25f -> AppColors.Error
-            fraction <= .5f -> AppColors.Gold
-            else -> AppColors.Mint
+            fraction <= .25f -> AppColors.error
+            fraction <= .5f -> AppColors.accent
+            else -> AppColors.mint
         }, tween(220), label = "hpTint",
     )
     Column(
@@ -177,8 +177,8 @@ private fun HpCard(
             // Этап HP: единый стиль с HomeScreen — RoundedCornerShape(12.dp)
             // (как строки ячеек заклинаний), не 14.dp.
             .clip(RoundedCornerShape(12.dp))
-            .background(AppColors.CardBg)
-            .border(1.dp, AppColors.Outline, RoundedCornerShape(12.dp))
+            .background(AppColors.card)
+            .border(1.dp, AppColors.outline, RoundedCornerShape(12.dp))
             .clickable(onClick = onEditClick)
             .animateContentSize()
             .padding(horizontal = 16.dp, vertical = 16.dp),
@@ -191,11 +191,11 @@ private fun HpCard(
             )
             if (fraction <= .25f) {
                 Text(stringResource(if (hp.currentHp == 0) R.string.no_hp else R.string.low_hp),
-                    fontSize = 13.sp, color = AppColors.Error)
+                    fontSize = 13.sp, color = AppColors.error)
             }
         }
         Spacer(Modifier.height(12.dp))
-        Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(AppColors.SlotUsed)) {
+        Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(AppColors.used)) {
             Box(Modifier.fillMaxWidth(progress).height(10.dp).background(tint))
         }
         // Keep the quick actions stationary when damage consumes the last temporary HP.
@@ -212,7 +212,7 @@ private fun HpCard(
 @Composable
 private fun TempHpRow(tempHp: Int) {
     val tint by animateColorAsState(
-        if (tempHp > 0) AppColors.Sky else AppColors.TextGreyDark, label = "temporaryHp",
+        if (tempHp > 0) AppColors.sky else AppColors.muted, label = "temporaryHp",
     )
     Row(
         modifier = Modifier
@@ -220,20 +220,20 @@ private fun TempHpRow(tempHp: Int) {
             // Этап HP: единый стиль — RoundedCornerShape(8.dp), как у
             // LevelInput'а и подложек на HomeScreen.
             .clip(RoundedCornerShape(8.dp))
-            .background(AppColors.CardBgLighter)
+            .background(AppColors.raised)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.hp_temp_label),
-                color = AppColors.TextGrey,
+                color = AppColors.secondaryText,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
                 text = stringResource(R.string.hp_temp_description),
-                color = AppColors.TextGrey,
+                color = AppColors.secondaryText,
                 fontSize = 12.sp, lineHeight = 16.sp,
             )
         }
@@ -293,8 +293,8 @@ private fun HitDiceCard(
             .fillMaxWidth()
             // Этап HP: единый стиль HomeScreen — RoundedCornerShape(12.dp).
             .clip(RoundedCornerShape(12.dp))
-            .background(AppColors.CardBg)
-            .border(1.dp, AppColors.Outline, RoundedCornerShape(12.dp))
+            .background(AppColors.card)
+            .border(1.dp, AppColors.outline, RoundedCornerShape(12.dp))
             .clickable(onClick = onEditClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
@@ -302,30 +302,30 @@ private fun HitDiceCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.hit_dice_label_die),
-                    color = AppColors.TextGrey,
+                    color = AppColors.secondaryText,
                     fontSize = 11.sp,
                 )
                 Text(
                     text = totalText,
-                    color = AppColors.Gold,
+                    color = AppColors.accent,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
                     text = availableText,
-                    color = if (hd.available > 0) AppColors.TextWhite else AppColors.TextGreyDark,
+                    color = if (hd.available > 0) AppColors.text else AppColors.muted,
                     fontSize = 12.sp,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = stringResource(R.string.hit_dice_label_con_mod),
-                    color = AppColors.TextGrey,
+                    color = AppColors.secondaryText,
                     fontSize = 11.sp,
                 )
                 Text(
                     text = stringResource(R.string.hit_dice_con_mod_format, hd.conMod),
-                    color = AppColors.TextWhite,
+                    color = AppColors.text,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -334,8 +334,8 @@ private fun HitDiceCard(
         if (hd.total > 0) {
             val fraction by animateFloatAsState(hd.available.toFloat() / hd.total, tween(250), label = "diceProgress")
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)).background(AppColors.SlotUsed)) {
-                Box(Modifier.fillMaxWidth(fraction).height(7.dp).background(AppColors.PurpleLight))
+            Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)).background(AppColors.used)) {
+                Box(Modifier.fillMaxWidth(fraction).height(7.dp).background(AppColors.highlight))
             }
         }
     }
@@ -348,15 +348,15 @@ private fun EmptyHintCard(text: String, onClick: () -> Unit) {
             .fillMaxWidth()
             // Этап HP: единый стиль — RoundedCornerShape(12.dp).
             .clip(RoundedCornerShape(12.dp))
-            .background(AppColors.CardBg)
-            .border(1.dp, AppColors.Outline, RoundedCornerShape(12.dp))
+            .background(AppColors.card)
+            .border(1.dp, AppColors.outline, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(16.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            color = AppColors.TextGrey,
+            color = AppColors.secondaryText,
             fontSize = 12.sp,
             textAlign = TextAlign.Center,
         )
@@ -374,13 +374,13 @@ private fun SectionTitle(@androidx.annotation.StringRes textRes: Int, onEdit: ()
         Text(
             text = label.uppercase(),
             modifier = Modifier.weight(1f),
-            color = AppColors.PurpleLight,
+            color = AppColors.highlight,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 1.sp,
         )
         IconButton(onClick = onEdit) {
-            Icon(Icons.Filled.Edit, stringResource(R.string.edit_resource, label), tint = AppColors.Gold)
+            Icon(Icons.Filled.Edit, stringResource(R.string.edit_resource, label), tint = AppColors.accent)
         }
     }
 }

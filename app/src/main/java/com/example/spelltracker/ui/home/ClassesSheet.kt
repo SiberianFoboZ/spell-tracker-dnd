@@ -39,8 +39,8 @@ internal fun ClassesSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = AppColors.BgDark,
-        contentColor = AppColors.TextWhite,
+        containerColor = AppColors.bottom,
+        contentColor = AppColors.text,
     ) {
         Text(stringResource(R.string.manage_levels), Modifier.padding(horizontal = 16.dp),
             style = MaterialTheme.typography.titleLarge)
@@ -49,10 +49,10 @@ internal fun ClassesSheet(
                 val name = stringResource(info.nameRes())
                 val level = levels[info.id] ?: 0
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)
-                    .background(if (level > 0) AppColors.CardBgLighter else AppColors.CardBg, RoundedCornerShape(12.dp))
+                    .background(if (level > 0) AppColors.raised else AppColors.card, RoundedCornerShape(12.dp))
                     .padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(name, color = if (level > 0) AppColors.Gold else AppColors.TextWhite)
+                        Text(name, color = if (level > 0) AppColors.accent else AppColors.text)
                         if (info.factor > 0) {
                             val factor = when {
                                 info.factor >= 1 -> R.string.home_class_factor_one
@@ -60,7 +60,7 @@ internal fun ClassesSheet(
                                 info.roundUp -> R.string.home_class_factor_half_up
                                 else -> R.string.home_class_factor_half
                             }
-                            Text("×" + stringResource(factor), style = MaterialTheme.typography.labelSmall, color = AppColors.TextGrey)
+                            Text("×" + stringResource(factor), style = MaterialTheme.typography.labelSmall, color = AppColors.secondaryText)
                         }
                     }
                     IconButton(enabled = level > 0, onClick = { levels[info.id] = level - 1 }) {
@@ -74,13 +74,13 @@ internal fun ClassesSheet(
                             }
                         },
                         modifier = Modifier.size(48.dp).semantics { contentDescription = name },
-                        textStyle = MaterialTheme.typography.titleMedium.copy(color = AppColors.Gold, textAlign = TextAlign.Center),
+                        textStyle = MaterialTheme.typography.titleMedium.copy(color = AppColors.accent, textAlign = TextAlign.Center),
                         singleLine = true,
-                        cursorBrush = SolidColor(AppColors.Gold),
+                        cursorBrush = SolidColor(AppColors.accent),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         decorationBox = { field ->
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                if (level == 0) Text("0", color = AppColors.TextGrey)
+                                if (level == 0) Text("0", color = AppColors.secondaryText)
                                 field()
                             }
                         },
@@ -93,10 +93,10 @@ internal fun ClassesSheet(
         }
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.common_cancel), color = AppColors.TextGrey)
+                Text(stringResource(R.string.common_cancel), color = AppColors.secondaryText)
             }
             Button(onClick = { onApply(levels.toMap()) },
-                colors = ButtonDefaults.buttonColors(containerColor = AppColors.Gold, contentColor = AppColors.BgDark)) {
+                colors = ButtonDefaults.buttonColors(containerColor = AppColors.accent, contentColor = AppColors.bottom)) {
                 Text(stringResource(R.string.apply_levels))
             }
         }

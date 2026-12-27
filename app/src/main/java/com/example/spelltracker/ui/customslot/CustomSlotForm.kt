@@ -80,11 +80,11 @@ internal fun CustomSlotForm(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = AppColors.TextWhite,
-                unfocusedTextColor = AppColors.TextWhite,
-                focusedBorderColor = AppColors.PurpleLight,
-                unfocusedBorderColor = AppColors.Outline,
-                cursorColor = AppColors.Gold,
+                focusedTextColor = AppColors.text,
+                unfocusedTextColor = AppColors.text,
+                focusedBorderColor = AppColors.highlight,
+                unfocusedBorderColor = AppColors.outline,
+                cursorColor = AppColors.accent,
             ),
         )
 
@@ -92,7 +92,7 @@ internal fun CustomSlotForm(
         Column {
             Text(
                 stringResource(R.string.custom_slot_field_amount),
-                color = AppColors.TextGrey,
+                color = AppColors.secondaryText,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -113,12 +113,12 @@ internal fun CustomSlotForm(
                         .weight(1f)
                         .heightIn(min = 44.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(AppColors.CardBg),
+                        .background(AppColors.card),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = slot.total.toString(),
-                        color = AppColors.Gold,
+                        color = AppColors.accent,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
@@ -137,7 +137,7 @@ internal fun CustomSlotForm(
         Column {
             Text(
                 stringResource(R.string.custom_slot_field_die),
-                color = AppColors.TextGrey,
+                color = AppColors.secondaryText,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -161,7 +161,7 @@ internal fun CustomSlotForm(
         Column {
             Text(
                 stringResource(R.string.custom_slot_field_rest_type),
-                color = AppColors.TextGrey,
+                color = AppColors.secondaryText,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -186,9 +186,9 @@ private fun StepperButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val bg = AppColors.CardBg
-    val border = AppColors.Outline
-    val tint = if (enabled) AppColors.Gold else AppColors.TextGreyDark
+    val bg = AppColors.card
+    val border = AppColors.outline
+    val tint = if (enabled) AppColors.accent else AppColors.muted
     Box(
         modifier = Modifier
             .size(44.dp)

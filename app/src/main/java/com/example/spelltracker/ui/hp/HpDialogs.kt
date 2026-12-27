@@ -81,7 +81,7 @@ fun HpEditDialog(
         title = {
             Text(
                 stringResource(R.string.hp_edit_dialog_title),
-                color = AppColors.TextWhite,
+                color = AppColors.text,
             )
         },
         text = {
@@ -115,8 +115,8 @@ fun HpEditDialog(
             Button(
                 onClick = { onApply(maxInt, currentInt, tempInt) },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.Gold,
-                    contentColor = AppColors.BgDark,
+                    containerColor = AppColors.accent,
+                    contentColor = AppColors.bottom,
                 ),
                 shape = RoundedCornerShape(10.dp),
             ) {
@@ -130,13 +130,13 @@ fun HpEditDialog(
             TextButton(onClick = onDismiss) {
                 Text(
                     stringResource(R.string.common_cancel),
-                    color = AppColors.TextGrey,
+                    color = AppColors.secondaryText,
                 )
             }
         },
-        containerColor = AppColors.CardBg,
-        titleContentColor = AppColors.TextWhite,
-        textContentColor = AppColors.TextGrey,
+        containerColor = AppColors.card,
+        titleContentColor = AppColors.text,
+        textContentColor = AppColors.secondaryText,
     )
 }
 
@@ -156,7 +156,7 @@ private fun HpStepperRow(
     Column {
         Text(
             text = label,
-            color = AppColors.TextGrey,
+            color = AppColors.secondaryText,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
         )
@@ -178,8 +178,8 @@ private fun HpStepperRow(
                     .weight(1f)
                     .heightIn(min = 40.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(AppColors.BgDark)
-                    .border(1.dp, AppColors.Outline, RoundedCornerShape(10.dp))
+                    .background(AppColors.bottom)
+                    .border(1.dp, AppColors.outline, RoundedCornerShape(10.dp))
                     .padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -191,12 +191,12 @@ private fun HpStepperRow(
                     },
                     singleLine = true,
                     textStyle = TextStyle(
-                        color = AppColors.Gold,
+                        color = AppColors.accent,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                     ),
-                    cursorBrush = SolidColor(AppColors.Gold),
+                    cursorBrush = SolidColor(AppColors.accent),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -241,14 +241,14 @@ private fun StepperButton(
         modifier = Modifier
             .size(if (small) 40.dp else 48.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(AppColors.CardBgLighter)
-            .border(1.dp, AppColors.GoldDeep, RoundedCornerShape(10.dp))
+            .background(AppColors.raised)
+            .border(1.dp, AppColors.accentEdge, RoundedCornerShape(10.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = symbol,
-            color = AppColors.Gold,
+            color = AppColors.accent,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -284,7 +284,7 @@ fun HitDiceEditDialog(
         title = {
             Text(
                 stringResource(R.string.hp_edit_dialog_title),
-                color = AppColors.TextWhite,
+                color = AppColors.text,
             )
         },
         text = {
@@ -293,7 +293,7 @@ fun HitDiceEditDialog(
                 Column {
                     Text(
                         text = stringResource(R.string.hit_dice_label_die),
-                        color = AppColors.TextGrey,
+                        color = AppColors.secondaryText,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -332,8 +332,8 @@ fun HitDiceEditDialog(
                     onApply(HitDiceState(total = total, spent = safeSpent, die = die, conMod = conMod))
                 },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.Gold,
-                    contentColor = AppColors.BgDark,
+                    containerColor = AppColors.accent,
+                    contentColor = AppColors.bottom,
                 ),
                 shape = RoundedCornerShape(10.dp),
             ) {
@@ -342,12 +342,12 @@ fun HitDiceEditDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.common_cancel), color = AppColors.TextGrey)
+                Text(stringResource(R.string.common_cancel), color = AppColors.secondaryText)
             }
         },
-        containerColor = AppColors.CardBg,
-        titleContentColor = AppColors.TextWhite,
-        textContentColor = AppColors.TextGrey,
+        containerColor = AppColors.card,
+        titleContentColor = AppColors.text,
+        textContentColor = AppColors.secondaryText,
     )
 }
 
@@ -360,10 +360,10 @@ private fun DieChip(label: String, selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .size(width = 64.dp, height = 40.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(if (selected) AppColors.Gold else AppColors.CardBgLighter)
+            .background(if (selected) AppColors.accent else AppColors.raised)
             .border(
                 1.dp,
-                if (selected) AppColors.Gold else AppColors.Outline,
+                if (selected) AppColors.accent else AppColors.outline,
                 RoundedCornerShape(10.dp),
             )
             .clickable(onClick = onClick),
@@ -371,7 +371,7 @@ private fun DieChip(label: String, selected: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             text = label,
-            color = if (selected) AppColors.BgDark else AppColors.TextWhite,
+            color = if (selected) AppColors.bottom else AppColors.text,
             fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
         )
@@ -394,7 +394,7 @@ private fun IntStepperRow(
     Column {
         Text(
             text = label,
-            color = AppColors.TextGrey,
+            color = AppColors.secondaryText,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
         )
@@ -410,8 +410,8 @@ private fun IntStepperRow(
                     .weight(1f)
                     .heightIn(min = 40.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(AppColors.BgDark)
-                    .border(1.dp, AppColors.Outline, RoundedCornerShape(10.dp))
+                    .background(AppColors.bottom)
+                    .border(1.dp, AppColors.outline, RoundedCornerShape(10.dp))
                     .padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -428,12 +428,12 @@ private fun IntStepperRow(
                     },
                     singleLine = true,
                     textStyle = TextStyle(
-                        color = AppColors.Gold,
+                        color = AppColors.accent,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                     ),
-                    cursorBrush = SolidColor(AppColors.Gold),
+                    cursorBrush = SolidColor(AppColors.accent),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -508,7 +508,7 @@ fun HitDiceSpendDialog(
         title = {
             Text(
                 stringResource(R.string.hit_dice_spend_title),
-                color = AppColors.TextWhite,
+                color = AppColors.text,
             )
         },
         text = {
@@ -520,7 +520,7 @@ fun HitDiceSpendDialog(
                         hd.die.maxValue,
                         hd.conMod,
                     ),
-                    color = AppColors.TextGrey,
+                    color = AppColors.secondaryText,
                     fontSize = 13.sp,
                 )
                 // Ряд «Тип кубика + Бросить».
@@ -533,13 +533,13 @@ fun HitDiceSpendDialog(
                         modifier = Modifier
                             .size(width = 56.dp, height = 48.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(AppColors.BgDark)
-                            .border(1.dp, AppColors.Outline, RoundedCornerShape(10.dp)),
+                            .background(AppColors.bottom)
+                            .border(1.dp, AppColors.outline, RoundedCornerShape(10.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = "d${hd.die.maxValue}",
-                            color = AppColors.Gold,
+                            color = AppColors.accent,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                         )
@@ -555,20 +555,20 @@ fun HitDiceSpendDialog(
                         enabled = hd.available > 0,
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         shape = RoundedCornerShape(10.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.5.dp, AppColors.GoldDeep),
+                        border = androidx.compose.foundation.BorderStroke(1.5.dp, AppColors.accentEdge),
                     ) {
                         Icon(
                             Icons.Filled.Casino,
                             contentDescription = stringResource(
                                 R.string.hit_dice_roll_button_content_description,
                             ),
-                            tint = AppColors.Gold,
+                            tint = AppColors.accent,
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.hit_dice_roll_button),
-                            color = AppColors.Gold,
+                            color = AppColors.accent,
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
@@ -586,8 +586,8 @@ fun HitDiceSpendDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(AppColors.BgDark)
-                            .border(1.dp, AppColors.Outline, RoundedCornerShape(10.dp))
+                            .background(AppColors.bottom)
+                            .border(1.dp, AppColors.outline, RoundedCornerShape(10.dp))
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
@@ -595,13 +595,13 @@ fun HitDiceSpendDialog(
                             text = stringResource(
                                 R.string.hit_dice_rolls_label, hd.die.maxValue,
                             ),
-                            color = AppColors.PurpleLight,
+                            color = AppColors.highlight,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
                             text = rollsListStr,
-                            color = AppColors.Gold,
+                            color = AppColors.accent,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                         )
@@ -609,21 +609,21 @@ fun HitDiceSpendDialog(
                             text = stringResource(
                                 R.string.hit_dice_con_bonus_format, count, conTotal,
                             ),
-                            color = AppColors.TextGrey,
+                            color = AppColors.secondaryText,
                             fontSize = 12.sp,
                         )
                         Text(
                             text = stringResource(
                                 R.string.hit_dice_total_heal_format, totalHeal,
                             ),
-                            color = AppColors.TextWhite,
+                            color = AppColors.text,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
                         )
                         if (maxHealable > 0 && totalHeal > maxHealable) {
                             Text(
                                 text = "фактически: $maxHealable HP (потолок)",
-                                color = AppColors.TextGreyDark,
+                                color = AppColors.muted,
                                 fontSize = 11.sp,
                             )
                         }
@@ -638,10 +638,10 @@ fun HitDiceSpendDialog(
                 },
                 enabled = canApply && previewShown,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AppColors.Gold,
-                    contentColor = AppColors.BgDark,
-                    disabledContainerColor = AppColors.Outline,
-                    disabledContentColor = AppColors.TextGreyDark,
+                    containerColor = AppColors.accent,
+                    contentColor = AppColors.bottom,
+                    disabledContainerColor = AppColors.outline,
+                    disabledContentColor = AppColors.muted,
                 ),
                 shape = RoundedCornerShape(10.dp),
             ) {
@@ -653,11 +653,11 @@ fun HitDiceSpendDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.common_cancel), color = AppColors.TextGrey)
+                Text(stringResource(R.string.common_cancel), color = AppColors.secondaryText)
             }
         },
-        containerColor = AppColors.CardBg,
-        titleContentColor = AppColors.TextWhite,
-        textContentColor = AppColors.TextGrey,
+        containerColor = AppColors.card,
+        titleContentColor = AppColors.text,
+        textContentColor = AppColors.secondaryText,
     )
 }

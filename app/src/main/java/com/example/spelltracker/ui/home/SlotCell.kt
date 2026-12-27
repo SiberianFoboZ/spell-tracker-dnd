@@ -18,10 +18,11 @@ import com.example.spelltracker.ui.theme.AppColors
 internal fun SlotCell(used: Boolean, accent: Color, modifier: Modifier) {
     // A new row starts at its current value, including after scrolling back into view.
     val fill by animateFloatAsState(if (used) 0f else 1f, tween(210), label = "slotFill")
+    val palette = AppColors
     Canvas(modifier) {
         val radius = CornerRadius(4.dp.toPx())
-        drawRoundRect(AppColors.SlotUsed, cornerRadius = radius)
-        drawRoundRect(AppColors.SlotUsedEdge, cornerRadius = radius, style = Stroke(1.dp.toPx()))
+        drawRoundRect(palette.used, cornerRadius = radius)
+        drawRoundRect(palette.usedEdge, cornerRadius = radius, style = Stroke(1.dp.toPx()))
         if (fill > 0f) {
             scale(.78f + .22f * fill) {
                 drawRoundRect(

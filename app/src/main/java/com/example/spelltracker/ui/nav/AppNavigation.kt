@@ -1,6 +1,8 @@
 package com.example.spelltracker.ui.nav
 
 import android.app.Activity
+import com.example.spelltracker.ui.theme.ThemeViewModel
+import com.example.spelltracker.ui.settings.AppearanceScreen
 import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
@@ -25,7 +27,7 @@ import com.example.spelltracker.ui.detail.SpellDetailViewModel
 import com.example.spelltracker.ui.settings.SettingsScreen
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(themes: ThemeViewModel) {
     val nav = rememberNavController()
     val context = LocalContext.current
     val application = context.applicationContext as Application
@@ -66,8 +68,13 @@ fun AppNavigation() {
             )
         }
 
+        composable(Routes.APPEARANCE) {
+            AppearanceScreen(themes, onBack = { nav.popBackStack() })
+        }
+
         composable(Routes.SETTINGS) {
             SettingsScreen(
+                onAppearance = { nav.navigate(Routes.APPEARANCE) },
                 currentTag = currentLocaleTag(context),
                 onLanguageSelected = { tag ->
                     LocaleStorage.setTag(context, tag)
@@ -109,6 +116,7 @@ fun AppNavigation() {
 
 /** Константы маршрутов в одном месте, чтобы не было опечаток. */
 object Routes {
+    const val APPEARANCE               = "appearance"
     const val HOME                     = "home"
     const val SPELL_DETAIL_PATTERN     = "spell/{id}"
     const val CUSTOM_SLOT_EDIT_PATTERN = "customslot/{id}"
